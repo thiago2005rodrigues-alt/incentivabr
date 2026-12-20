@@ -802,7 +802,7 @@ class _BigStartButtonState extends State<_BigStartButton> with SingleTickerProvi
 class _SplitRow extends StatelessWidget {
   const _SplitRow({required this.split, required this.best, required this.worst});
 
-  final Split split;
+  final RunSplit split;
   final int best;
   final int worst;
 

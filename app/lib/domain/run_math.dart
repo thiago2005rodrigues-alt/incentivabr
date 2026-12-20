@@ -13,8 +13,8 @@ class TrackPoint {
 }
 
 /// Parcial de 1 km.
-class Split {
-  const Split({required this.km, required this.seconds});
+class RunSplit {
+  const RunSplit({required this.km, required this.seconds});
 
   final int km;
   final int seconds;
@@ -58,7 +58,7 @@ class RunSimulator {
   final int basePace;
 
   final List<TrackPoint> points = [];
-  final List<Split> splits = [];
+  final List<RunSplit> splits = [];
   double _heading = 0.35;
   double _x = 0;
   double _y = 0;
@@ -103,7 +103,7 @@ class RunSimulator {
       points.add(TrackPoint(x: _x, y: _y, seconds: _seconds, meters: _meters, bpm: hr));
       final km = (_meters / 1000).floor();
       if (km > splits.length) {
-        splits.add(Split(km: km, seconds: _seconds - _lastSplitSecond));
+        splits.add(RunSplit(km: km, seconds: _seconds - _lastSplitSecond));
         _lastSplitSecond = _seconds;
       }
     }
