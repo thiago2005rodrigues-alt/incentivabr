@@ -50,7 +50,7 @@ jobs:
           code=$?
           cat ../test.txt
           if [ $code -ne 0 ]; then
-            msg=$(grep -vE '^[0-9]{2}:[0-9]{2} \+[0-9]+' ../test.txt | grep -vE '^\s*$' | head -120 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            msg=$(grep -vE '^[0-9]{2}:[0-9]{2} \+[0-9]+|✅|^::' ../test.txt | grep -vE '^\s*$' | head -160 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
             echo "::error title=test::${msg}"
           fi
           exit $code
