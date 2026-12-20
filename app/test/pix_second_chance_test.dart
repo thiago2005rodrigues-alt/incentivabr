@@ -9,6 +9,7 @@ Future<void> _openPixTo(WidgetTester tester, AppState state, String contact) asy
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(IncentivaApp(state: state));
+  await tester.ensureVisible(find.text('Abrir minha conta grátis'));
   await tester.tap(find.text('Abrir minha conta grátis'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Pix').hitTestable().last);

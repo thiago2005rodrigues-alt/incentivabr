@@ -84,7 +84,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
-    final bannerH = (size.height * 0.5).clamp(300.0, 470.0);
+    final bannerH = (size.height * 0.44).clamp(280.0, 440.0);
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -110,8 +110,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                           children: [
                             const LogoMark(size: 36),
                             const SizedBox(width: Space.s),
-                            const Wordmark(size: 21, color: Colors.white),
-                            const Spacer(),
+                            const Flexible(
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Wordmark(size: 21, color: Colors.white),
+                              ),
+                            ),
+                            const SizedBox(width: Space.s),
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                               decoration: BoxDecoration(
@@ -123,7 +129,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                                 children: [
                                   const Icon(PhosphorIconsRegular.shieldCheck, size: 14, color: Colors.white),
                                   const SizedBox(width: 5),
-                                  Text('Conta segura', style: ts(12, weight: FontWeight.w600, color: Colors.white)),
+                                  Text('Segura', style: ts(12, weight: FontWeight.w600, color: Colors.white)),
                                 ],
                               ),
                             ),

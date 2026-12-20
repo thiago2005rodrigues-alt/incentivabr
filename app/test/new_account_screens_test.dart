@@ -15,7 +15,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Seu dinheiro cresce quando'), findsOneWidget);
 
-    await tester.tap(find.text('Abrir minha conta grátis'));
+    await tester.ensureVisible(find.text('Abrir minha conta grátis'));
+  await tester.tap(find.text('Abrir minha conta grátis'));
     await tester.pumpAndSettle();
     expect(find.text('Olá, Ana'), findsOneWidget);
     expect(find.text('R\$ 500,00'), findsWidgets);
