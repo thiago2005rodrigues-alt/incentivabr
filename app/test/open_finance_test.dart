@@ -109,4 +109,13 @@ void main() {
     s.setCardShown(card.id, true);
     expect(s.shownCards, hasLength(1));
   });
+
+  test('categorias e descrições do Open Finance em português', () {
+    expect(Categories.pt('Groceries'), 'Mercado');
+    expect(Categories.pt('Same person transfer'), 'Entre suas contas');
+    expect(Categories.pt(null), 'Outros');
+    expect(Categories.pt('Algo novo'), 'Algo novo');
+    expect(Categories.description('Pix enviado|POSTO LINHA VERDE LTDA'), 'Pix enviado · Posto Linha Verde Ltda');
+    expect(Categories.description('Apple.Com/Bill'), 'Apple.Com/Bill');
+  });
 }
