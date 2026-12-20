@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../data/app_state.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
+import '../intro/intro_screen.dart';
 import '../shell.dart';
 
 /// Boas-vindas + entrada. No mockup, qualquer CPF e senha entram.
@@ -17,8 +19,11 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _showLogin = false;
 
   void _enter() {
+    final showIntro = AppScope.of(context).showIntro;
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(builder: (_) => const AppShell()),
+      MaterialPageRoute<void>(
+        builder: (_) => showIntro ? const IntroScreen() : const AppShell(),
+      ),
     );
   }
 
@@ -122,7 +127,7 @@ class _HowItWorks extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const steps = [
+    final steps = [
       (Icons.lock_outline_rounded, C.cofre, C.cofreSoft, 'Trave R\$ 500 numa missão'),
       (Icons.directions_run_rounded, C.mata, C.mataSoft, 'Corra 5 km e libere R\$ 5'),
       (Icons.eco_outlined, C.bolso, C.ipeSoft, 'Continue e cada etapa libera mais'),

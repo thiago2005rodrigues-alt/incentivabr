@@ -350,7 +350,7 @@ class _NewMissionFlowState extends State<NewMissionFlow> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.health_and_safety_outlined, color: C.cofre),
+                    Icon(Icons.health_and_safety_outlined, color: C.cofre),
                     const SizedBox(width: Space.s),
                     Expanded(child: Text('Seus dados de saúde', style: ts(16, weight: FontWeight.w700))),
                   ],
@@ -449,7 +449,7 @@ class _ReviewRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: last ? null : const Border(bottom: BorderSide(color: C.line)),
+        border: last ? null : Border(bottom: BorderSide(color: C.line)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

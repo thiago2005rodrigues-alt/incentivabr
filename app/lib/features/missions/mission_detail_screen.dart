@@ -87,7 +87,7 @@ class MissionDetailScreen extends StatelessWidget {
                       for (final h in m.history)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: C.mataSoft,
                             child: Icon(Icons.check_rounded, color: C.mata),
                           ),
@@ -105,7 +105,7 @@ class MissionDetailScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: C.ink3),
+                    Icon(Icons.info_outline_rounded, size: 18, color: C.ink3),
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
@@ -415,7 +415,7 @@ class _TrailStep extends StatelessWidget {
                   ),
                   child: Text(
                     '$index',
-                    style: ts(12, weight: FontWeight.w700, color: current ? Colors.white : C.ink3),
+                    style: ts(12, weight: FontWeight.w700, color: current ? C.on(color) : C.ink3),
                   ),
                 ),
                 if (!last) Expanded(child: Container(width: 2, color: C.line)),
@@ -457,7 +457,7 @@ class _DoneSummary extends StatelessWidget {
       color: C.mataSoft,
       child: Row(
         children: [
-          const Icon(Icons.emoji_events_outlined, color: C.mata, size: 28),
+          Icon(Icons.emoji_events_outlined, color: C.mata, size: 28),
           const SizedBox(width: Space.m),
           Expanded(
             child: Text(

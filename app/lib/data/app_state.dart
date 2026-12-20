@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/money.dart';
 import '../domain/release_curve.dart';
+import '../theme/tokens.dart';
 import 'models.dart';
 
 /// Estado do mockup. Tudo em memória, sem rede.
@@ -13,6 +14,9 @@ class AppState extends ChangeNotifier {
 
   final DateTime now;
 
+  /// Menor valor que dá para travar numa missão (R\$ 20).
+  static const minLockCents = 2000;
+
   final String userName = 'Ana';
   final String userFullName = 'Ana Beatriz Souza';
   final String userCpfMasked = '***.482.716-**';
@@ -20,6 +24,18 @@ class AppState extends ChangeNotifier {
 
   int balanceCents = 124890;
   bool hideValues = false;
+
+  /// Tema escolhido: 'auto' segue o sistema; ou o id de uma [Palette].
+  String themeId = 'auto';
+
+  /// Mostrar a animação de abertura ao entrar. Os testes desligam.
+  bool showIntro = true;
+
+  /// Som da abertura (a pessoa pode silenciar no perfil).
+  bool introSound = true;
+
+  /// Gastos que a pessoa decidiu não fazer depois da pausa. Só conta o que aconteceu.
+  final List<AvoidedSpend> avoided = [];
   bool healthConsent = true;
   final Map<VerificationSource, bool> connections = {
     VerificationSource.appleSaude: true,
@@ -75,6 +91,41 @@ class AppState extends ChangeNotifier {
       source: VerificationSource.checkin,
     ),
     MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Um dia sem cigarro',
+      goal: 'Passar o dia sem fumar',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Fumar menos que ontem',
+      goal: 'Menos cigarros do que no dia anterior',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Semana sem gastar com cigarro',
+      goal: 'Nenhum Pix com o motivo Cigarro em 7 dias',
+      unit: 'semana',
+      source: VerificationSource.incentiva,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Semana sem apostas',
+      goal: 'Nenhum Pix com o motivo Apostas em 7 dias',
+      unit: 'semana',
+      source: VerificationSource.incentiva,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Sem álcool por 7 dias',
+      goal: 'Passar o dia sem beber',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+    ),
+    MissionTemplate(
       category: MissionCategory.bolso,
       title: 'Guardar R\$ 50 por semana',
       goal: 'Transferir R\$ 50 para a reserva',
@@ -108,6 +159,49 @@ class AppState extends ChangeNotifier {
 
   Mission byId(String id) => missions.firstWhere((m) => m.id == id);
 
+  /// Modelo de missão pelo título (usado nas sugestões da pausa do Pix).
+  MissionTemplate? templateByTitle(String title) {
+    for (final t in templates) {
+      if (t.title == title) return t;
+    }
+    return null;
+  }
+
+  void setTheme(String id) {
+    if (id != 'auto' && Palettes.all.every((p) => p.id != id)) return;
+    themeId = id;
+    notifyListeners();
+  }
+
+  void setIntroSound(bool v) {
+    introSound = v;
+    notifyListeners();
+  }
+
+  /// Total que a pessoa segurou depois da pausa.
+  int get avoidedTotalCents => avoided.fold(0, (sum, a) => sum + a.cents);
+
+  /// Registra um gasto que a pessoa decidiu não fazer.
+  void registerAvoided(SpendReason reason, int cents) {
+    if (cents <= 0) return;
+    avoided.insert(0, AvoidedSpend(reason: reason, cents: cents, date: DateTime.now()));
+    notifyListeners();
+  }
+
+  /// Recaída em missão de hábito: a sequência volta para a base e o dinheiro
+  /// continua da pessoa. Sem multa e sem julgamento.
+  bool registerSlip(String missionId) {
+    final m = byId(missionId);
+    if (m.closed || m.finished) return false;
+    m.streak = 0;
+    m.history.insert(
+      0,
+      StageLog(date: DateTime.now(), releasedCents: 0, detail: 'Recaída registrada. Recomeçar vale.'),
+    );
+    notifyListeners();
+    return true;
+  }
+
   void toggleHideValues() {
     hideValues = !hideValues;
     notifyListeners();
@@ -126,6 +220,7 @@ class AppState extends ChangeNotifier {
   /// Registra uma etapa cumprida e devolve quanto ela liberou.
   int completeStage(String missionId, {required String detail}) {
     final m = byId(missionId);
+    if (m.closed) return 0;
     final value = m.nextReleaseCents;
     if (value <= 0) return 0;
     m.releasedCents += value;
@@ -148,6 +243,7 @@ class AppState extends ChangeNotifier {
   /// Leva o liberado da missão para o saldo. Zera a sequência.
   int withdraw(String missionId) {
     final m = byId(missionId);
+    if (m.closed) return 0;
     final value = m.availableToWithdrawCents;
     if (value <= 0) return 0;
     m.withdrawnCents += value;
@@ -170,6 +266,7 @@ class AppState extends ChangeNotifier {
   /// Encerra a missão e devolve tudo (travado + liberado não resgatado), sem multa.
   int closeMission(String missionId) {
     final m = byId(missionId);
+    if (m.closed) return 0; // encerrar duas vezes nunca devolve duas vezes
     final value = m.stillLockedCents + m.availableToWithdrawCents;
     m.withdrawnCents = m.releasedCents;
     m.closed = true;
@@ -195,6 +292,9 @@ class AppState extends ChangeNotifier {
     required int stepCents,
     required int capCents,
   }) {
+    if (lockedCents < minLockCents || lockedCents > balanceCents) {
+      throw ArgumentError.value(lockedCents, 'lockedCents', 'valor fora do permitido');
+    }
     final m = Mission(
       id: 'm${_nextId++}',
       category: template.category,
@@ -226,17 +326,18 @@ class AppState extends ChangeNotifier {
     return m;
   }
 
-  bool sendPix(PixContact to, int cents) {
+  bool sendPix(PixContact to, int cents, {SpendReason? reason}) {
     if (cents <= 0 || cents > balanceCents) return false;
     balanceCents -= cents;
     transactions.insert(
       0,
       Transaction(
         title: 'Pix enviado',
-        subtitle: to.name,
+        subtitle: reason == null ? to.name : '${to.name} · ${reason.label}',
         amountCents: -cents,
         date: DateTime.now(),
         kind: TxKind.pixOut,
+        reason: reason,
       ),
     );
     notifyListeners();
@@ -379,6 +480,15 @@ class AppState extends ChangeNotifier {
       ),
     ]);
   }
+}
+
+/// Um gasto que a pessoa decidiu não fazer depois da pausa.
+class AvoidedSpend {
+  const AvoidedSpend({required this.reason, required this.cents, required this.date});
+
+  final SpendReason reason;
+  final int cents;
+  final DateTime date;
 }
 
 /// Disponibiliza o [AppState] para a árvore de widgets.

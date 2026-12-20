@@ -100,13 +100,13 @@ class HomeScreen extends StatelessWidget {
           children: [
             Text('Notificações', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: Space.m),
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.self_improvement_rounded, color: C.mente),
               title: Text('Meditação de hoje confirmada'),
               subtitle: Text('R\$ 6,00 liberados. Amanhã a etapa libera R\$ 7,00.'),
             ),
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.directions_run_rounded, color: C.mata),
               title: Text('Sua corrida pode ser hoje'),
@@ -271,7 +271,7 @@ class _ReleasedBanner extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          const Icon(Icons.eco_rounded, color: C.bolso, size: 28),
+          Icon(Icons.eco_rounded, color: C.bolso, size: 28),
           const SizedBox(width: Space.m),
           Expanded(
             child: Text.rich(
@@ -287,7 +287,7 @@ class _ReleasedBanner extends StatelessWidget {
               ),
             ),
           ),
-          const Icon(Icons.chevron_right_rounded, color: C.ink2),
+          Icon(Icons.chevron_right_rounded, color: C.ink2),
         ],
       ),
     );
@@ -318,7 +318,7 @@ class _NewMissionTile extends StatelessWidget {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(color: C.mataSoft, borderRadius: BorderRadius.circular(14)),
-                child: const Icon(Icons.add_rounded, color: C.mata),
+                child: Icon(Icons.add_rounded, color: C.mata),
               ),
               const SizedBox(width: Space.m),
               Expanded(

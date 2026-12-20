@@ -92,6 +92,15 @@ class _StageCheckScreenState extends State<StageCheckScreen> {
           (Icons.phone_iphone_rounded, 'Registrado por', 'App de meditação'),
         ]
       );
+    case MissionCategory.habito:
+      return (
+        'Check-in: ${m.goal.toLowerCase()}',
+        [
+          (Icons.smoke_free_rounded, 'Check-in de hoje', 'Você confirmou a meta'),
+          (Icons.savings_outlined, 'Você deixou de gastar', 'cerca de R\$ 12'),
+          (Icons.edit_note_rounded, 'Registrado por', m.source.label),
+        ]
+      );
     case MissionCategory.bolso:
       return (
         'Semana sem delivery',
@@ -151,7 +160,7 @@ class _Found extends StatelessWidget {
       children: [
         Row(
           children: [
-            const Icon(Icons.verified_rounded, color: C.mata),
+            Icon(Icons.verified_rounded, color: C.mata),
             const SizedBox(width: Space.s),
             Expanded(child: Text('Encontramos sua atividade', style: ts(20, weight: FontWeight.w800, display: true))),
           ],
@@ -190,7 +199,7 @@ class _Found extends StatelessWidget {
           color: C.ipeSoft,
           child: Row(
             children: [
-              const Icon(Icons.eco_rounded, color: C.bolso),
+              Icon(Icons.eco_rounded, color: C.bolso),
               const SizedBox(width: Space.m),
               Expanded(
                 child: Text.rich(TextSpan(
@@ -236,13 +245,13 @@ class _Found extends StatelessWidget {
               style: ts(15, color: C.ink2, height: 1.45),
             ),
             const SizedBox(height: Space.m),
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.sync_rounded, color: C.mata),
               title: Text('Sincronizar de novo'),
               subtitle: Text('Abra o app de corrida e volte aqui'),
             ),
-            const ListTile(
+            ListTile(
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.support_agent_rounded, color: C.mata),
               title: Text('Pedir revisão de uma pessoa'),
@@ -282,8 +291,8 @@ class _Celebrate extends StatelessWidget {
               Container(
                 width: 112,
                 height: 112,
-                decoration: const BoxDecoration(color: C.ipe, shape: BoxShape.circle),
-                child: const Icon(Icons.eco_rounded, size: 56, color: C.ink),
+                decoration: BoxDecoration(color: C.ipe, shape: BoxShape.circle),
+                child: Icon(Icons.eco_rounded, size: 56, color: C.ink),
               ),
               const SizedBox(height: Space.xl),
               Semantics(

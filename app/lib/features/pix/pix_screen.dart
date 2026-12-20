@@ -54,7 +54,7 @@ class PixScreen extends StatelessWidget {
                           ),
                           title: Text(c.name, style: ts(15, weight: FontWeight.w600)),
                           subtitle: Text('${c.key} · ${c.bank}', style: ts(13, color: C.ink3)),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: C.ink3),
+                          trailing: Icon(Icons.chevron_right_rounded, color: C.ink3),
                         ),
                     ],
                   ),
@@ -261,7 +261,7 @@ class _Keypad extends StatelessWidget {
                     onTap: () => onTap(k),
                     child: Center(
                       child: k == '⌫'
-                          ? const Icon(Icons.backspace_outlined, color: C.ink2)
+                          ? Icon(Icons.backspace_outlined, color: C.ink2)
                           : Text(k, style: ts(24, weight: FontWeight.w600, display: true)),
                     ),
                   ),

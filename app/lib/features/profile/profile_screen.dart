@@ -48,7 +48,7 @@ class ProfileScreen extends StatelessWidget {
                   color: C.mataSoft,
                   child: Row(
                     children: [
-                      const Icon(Icons.favorite_rounded, color: C.mata),
+                      Icon(Icons.favorite_rounded, color: C.mata),
                       const SizedBox(width: Space.m),
                       Expanded(
                         child: Text(
@@ -86,7 +86,7 @@ class ProfileScreen extends StatelessWidget {
                       SwitchListTile(
                         value: state.healthConsent,
                         onChanged: state.setHealthConsent,
-                        secondary: const Icon(Icons.health_and_safety_outlined, color: C.ink2),
+                        secondary: Icon(Icons.health_and_safety_outlined, color: C.ink2),
                         title: Text('Usar dados de saúde nas missões', style: ts(15, weight: FontWeight.w600)),
                         subtitle: Text(
                           'Guardamos só "meta cumprida em tal dia". Revogar não trava seu dinheiro.',
@@ -94,9 +94,9 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       ListTile(
-                        leading: const Icon(Icons.download_outlined, color: C.ink2),
+                        leading: Icon(Icons.download_outlined, color: C.ink2),
                         title: Text('Baixar meus dados', style: ts(15, weight: FontWeight.w600)),
-                        trailing: const Icon(Icons.chevron_right_rounded, color: C.ink3),
+                        trailing: Icon(Icons.chevron_right_rounded, color: C.ink3),
                         onTap: () {},
                       ),
                     ],
@@ -120,7 +120,7 @@ class ProfileScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.account_balance_outlined, color: C.cofre),
+                      Icon(Icons.account_balance_outlined, color: C.cofre),
                       const SizedBox(width: Space.m),
                       Expanded(
                         child: Text(
@@ -153,7 +153,7 @@ class _Item extends StatelessWidget {
     return ListTile(
       leading: Icon(icon, color: C.ink2),
       title: Text(label, style: ts(15, weight: FontWeight.w600)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: C.ink3),
+      trailing: Icon(Icons.chevron_right_rounded, color: C.ink3),
       onTap: () {},
     );
   }

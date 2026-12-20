@@ -33,12 +33,12 @@ class MissionsScreen extends StatelessWidget {
         ),
         floatingActionButton: FloatingActionButton.extended(
           backgroundColor: C.mata,
-          foregroundColor: Colors.white,
+          foregroundColor: C.onPrimary,
           onPressed: () => Navigator.of(context).push(
             MaterialPageRoute<void>(builder: (_) => const NewMissionFlow()),
           ),
           icon: const Icon(Icons.add_rounded),
-          label: Text('Nova missão', style: ts(15, weight: FontWeight.w700, color: Colors.white)),
+          label: Text('Nova missão', style: ts(15, weight: FontWeight.w700, color: C.onPrimary)),
         ),
         body: TabBarView(
           children: [
@@ -66,16 +66,16 @@ class _Summary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Seu dinheiro esperando por você', style: ts(14, color: Colors.white.withValues(alpha: 0.85))),
+            Text('Seu dinheiro esperando por você', style: ts(14, color: C.on(C.cofre).withValues(alpha: 0.9))),
             const SizedBox(height: 4),
             Text(
               state.money(state.lockedTotalCents),
-              style: ts(32, weight: FontWeight.w700, display: true, tabular: true, color: Colors.white),
+              style: ts(32, weight: FontWeight.w700, display: true, tabular: true, color: C.on(C.cofre)),
             ),
             const SizedBox(height: Space.m),
             Text(
               'Você já liberou ${state.hideValues ? 'R\$ ••••' : formatBRL(state.releasedAllTimeCents)} cumprindo etapas.',
-              style: ts(14, color: Colors.white),
+              style: ts(14, color: C.on(C.cofre)),
             ),
           ],
         ),

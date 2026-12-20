@@ -12,18 +12,18 @@ class AppCard extends StatelessWidget {
     required this.child,
     this.padding = const EdgeInsets.all(Space.l),
     this.onTap,
-    this.color = C.surface,
+    this.color,
   });
 
   final Widget child;
   final EdgeInsets padding;
   final VoidCallback? onTap;
-  final Color color;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: color,
+      color: color ?? C.surface,
       borderRadius: BorderRadius.circular(Radii.card),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -107,7 +107,7 @@ class MissionProgressBar extends StatelessWidget {
           height: height,
           child: Stack(
             children: [
-              const Positioned.fill(child: ColoredBox(color: C.cofreSoft)),
+              Positioned.fill(child: ColoredBox(color: C.cofreSoft)),
               FractionallySizedBox(
                 widthFactor: p == 0 ? 0.0 : (p < 0.03 ? 0.03 : p),
                 child: Container(
@@ -160,7 +160,7 @@ class MissionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: C.ink3),
+              Icon(Icons.chevron_right_rounded, color: C.ink3),
             ],
           ),
           const SizedBox(height: Space.l),
@@ -168,7 +168,7 @@ class MissionCard extends StatelessWidget {
           const SizedBox(height: Space.s),
           Row(
             children: [
-              const Icon(Icons.eco_outlined, size: 16, color: C.bolso),
+              Icon(Icons.eco_outlined, size: 16, color: C.bolso),
               const SizedBox(width: 4),
               Text(
                 state.money(m.releasedCents),
@@ -177,7 +177,7 @@ class MissionCard extends StatelessWidget {
               Expanded(
                 child: Text(' liberados', style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
-              const Icon(Icons.lock_outline_rounded, size: 15, color: C.cofre),
+              Icon(Icons.lock_outline_rounded, size: 15, color: C.cofre),
               const SizedBox(width: 4),
               Text(
                 'de ${state.hideValues ? '••••' : formatBRLShort(m.lockedCents)}',
@@ -277,6 +277,97 @@ class Constrained extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
         child: child,
+      ),
+    );
+  }
+}
+
+/// Entrada suave: o conteúdo aparece subindo um pouco. [delay] escalona itens de
+/// uma lista. Não usa timers, então é seguro nos testes. Respeita "reduzir movimento".
+class FadeSlideIn extends StatefulWidget {
+  const FadeSlideIn({
+    super.key,
+    required this.child,
+    this.delay = Duration.zero,
+    this.duration = const Duration(milliseconds: 420),
+    this.dy = 14,
+  });
+
+  final Widget child;
+  final Duration delay;
+  final Duration duration;
+  final double dy;
+
+  @override
+  State<FadeSlideIn> createState() => _FadeSlideInState();
+}
+
+class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: widget.delay + widget.duration,
+  );
+  late final Animation<double> _t = CurvedAnimation(
+    parent: _c,
+    curve: Interval(
+      widget.delay.inMilliseconds / (widget.delay + widget.duration).inMilliseconds,
+      1.0,
+      curve: Curves.easeOutCubic,
+    ),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _c.forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.of(context).disableAnimations) return widget.child;
+    return AnimatedBuilder(
+      animation: _t,
+      child: widget.child,
+      builder: (context, child) => Opacity(
+        opacity: _t.value,
+        child: Transform.translate(offset: Offset(0, (1 - _t.value) * widget.dy), child: child),
+      ),
+    );
+  }
+}
+
+/// Mensagem de apoio: ícone, frase curta e acolhedora. Usada em corrida, hábitos,
+/// gastos e investimentos. Nunca culpa; só reconhece o esforço.
+class SupportNote extends StatelessWidget {
+  const SupportNote(this.message, {super.key, this.icon = Icons.favorite_rounded, this.color});
+
+  final String message;
+  final IconData icon;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    final bg = color ?? C.mataSoft;
+    final iconColor = color == null ? C.mata : C.on(bg);
+    final textColor = color == null ? C.ink : C.on(bg);
+    return Container(
+      padding: const EdgeInsets.all(Space.l),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(Radii.card)),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: iconColor, size: 22),
+          const SizedBox(width: Space.m),
+          Expanded(
+            child: Text(message, style: ts(15, weight: FontWeight.w600, color: textColor, height: 1.4)),
+          ),
+        ],
       ),
     );
   }

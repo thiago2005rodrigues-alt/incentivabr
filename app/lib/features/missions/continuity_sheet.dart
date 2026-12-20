@@ -46,8 +46,8 @@ class _ContinuitySheet extends StatelessWidget {
               child: Container(
                 width: 64,
                 height: 64,
-                decoration: const BoxDecoration(color: C.ipeSoft, shape: BoxShape.circle),
-                child: const Icon(Icons.eco_rounded, color: C.bolso, size: 34),
+                decoration: BoxDecoration(color: C.ipeSoft, shape: BoxShape.circle),
+                child: Icon(Icons.eco_rounded, color: C.bolso, size: 34),
               ),
             ),
             const SizedBox(height: Space.l),
