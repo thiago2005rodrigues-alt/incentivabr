@@ -174,8 +174,9 @@ class MissionCard extends StatelessWidget {
                 state.money(m.releasedCents),
                 style: ts(14, weight: FontWeight.w700, tabular: true),
               ),
-              Text(' liberados', style: tt.bodySmall),
-              const Spacer(),
+              Expanded(
+                child: Text(' liberados', style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
               const Icon(Icons.lock_outline_rounded, size: 15, color: C.cofre),
               const SizedBox(width: 4),
               Text(

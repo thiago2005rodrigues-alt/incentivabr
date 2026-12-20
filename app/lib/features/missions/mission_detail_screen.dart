@@ -189,7 +189,9 @@ class _Header extends StatelessWidget {
               const Spacer(),
               Icon(m.source.icon, size: 16, color: C.ink3),
               const SizedBox(width: 4),
-              Text(m.source.label, style: ts(13, color: C.ink3)),
+              Flexible(
+                child: Text(m.source.label, style: ts(13, color: C.ink3), maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
             ],
           ),
           const SizedBox(height: Space.l),
@@ -203,9 +205,11 @@ class _Header extends StatelessWidget {
                 style: ts(32, weight: FontWeight.w700, display: true, tabular: true),
               ),
               const SizedBox(width: Space.s),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text('de ${formatBRLShort(m.lockedCents)} liberados', style: ts(15, color: C.ink2)),
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('de ${formatBRLShort(m.lockedCents)} liberados', style: ts(15, color: C.ink2)),
+                ),
               ),
             ],
           ),
@@ -306,9 +310,9 @@ class _ReleaseChart extends StatelessWidget {
           const SizedBox(height: Space.s),
           Row(
             children: [
-              _Legend(color: m.category.color, filled: true, label: 'Feitas'),
+              Flexible(child: _Legend(color: m.category.color, filled: true, label: 'Feitas')),
               const SizedBox(width: Space.l),
-              _Legend(color: m.category.color, filled: false, label: 'Se você continuar'),
+              Flexible(child: _Legend(color: m.category.color, filled: false, label: 'Se você continuar')),
             ],
           ),
         ],
@@ -327,6 +331,7 @@ class _Legend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
           width: 12,
@@ -338,7 +343,7 @@ class _Legend extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(label, style: ts(13, color: C.ink2)),
+        Flexible(child: Text(label, style: ts(13, color: C.ink2))),
       ],
     );
   }

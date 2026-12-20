@@ -35,7 +35,8 @@ class _ContinuitySheet extends StatelessWidget {
     final resetSum = resetPreview.fold(0, (a, b) => a + b);
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.l),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -105,6 +106,7 @@ class _ContinuitySheet extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
