@@ -130,7 +130,11 @@ void main() {
     final banks = RealBanks.build(
       accounts: [
         {'id': 'a1', 'institution': 'Nubank', 'type': 'BANK', 'balance_cents': 100000},
-        {'id': 'a2', 'institution': 'Nubank', 'type': 'CREDIT', 'balance_cents': -50000},
+        {
+          'id': 'a2', 'institution': 'Nubank', 'type': 'CREDIT', 'balance_cents': -50000, 'name': 'Nubank Ultravioleta',
+          'number_masked': '•••• 4417', 'credit_limit_cents': 800000, 'available_limit_cents': 750000,
+          'card_brand': 'MASTERCARD', 'card_level': 'Black', 'bill_due_date': '2026-12-27', 'holder_name': null,
+        },
         {'id': 'b1', 'institution': 'Banco do Brasil (Open Finance)', 'type': 'BANK', 'balance_cents': 20000},
       ],
       transactions: [
@@ -143,6 +147,7 @@ void main() {
       ],
       loans: const [],
       now: now,
+      holderFallback: 'Thiago Rodrigues',
     );
     expect(banks.map((b) => b.bank.id), ['nubank', 'bb']);
     final nu = banks.first;
@@ -153,5 +158,12 @@ void main() {
     expect(nu.candles.last.open, 100000 - 300000);
     expect(nu.transactions, hasLength(3));
     expect(nu.bills.single.title, 'Fatura Nubank');
+    final card = nu.cards.single;
+    expect(card.name, 'Nubank Ultravioleta');
+    expect(card.last4, '4417');
+    expect(card.holderName, 'Thiago Rodrigues');
+    expect(card.invoiceCents, 50000);
+    expect(card.availableCents, 750000);
+    expect(card.purchases.single.title, 'Uber');
   });
 }

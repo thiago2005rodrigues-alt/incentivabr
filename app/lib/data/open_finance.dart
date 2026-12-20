@@ -104,9 +104,17 @@ class BankTx {
     required this.category,
     required this.amountCents,
     required this.kind,
+    this.accountId,
+    this.installment,
   });
 
   final String bankId;
+
+  /// Conta ou cartão de origem (para separar as compras de cada cartão).
+  final String? accountId;
+
+  /// Parcela no cartão, ex.: "3/10".
+  final String? installment;
   final DateTime date;
   final String title;
   final String category;
@@ -190,6 +198,56 @@ class DayCandle {
   bool get up => close >= open;
 }
 
+/// Cartão de crédito de um banco conectado.
+class CardAccount {
+  const CardAccount({
+    required this.id,
+    required this.bankId,
+    required this.name,
+    required this.last4,
+    required this.holderName,
+    required this.limitCents,
+    required this.availableCents,
+    required this.invoiceCents,
+    this.brand,
+    this.level,
+    this.dueDate,
+    this.closeDate,
+    this.purchases = const [],
+  });
+
+  final String id;
+  final String bankId;
+
+  /// Nome do produto, ex.: "Nubank Ultravioleta".
+  final String name;
+  final String last4;
+
+  /// Nome impresso no cartão (o titular da conta).
+  final String holderName;
+
+  /// Bandeira em texto (VISA, MASTERCARD, ELO...). Mostrada como texto, sem logotipo.
+  final String? brand;
+
+  /// Categoria, ex.: "Platinum", "Black".
+  final String? level;
+
+  final int limitCents;
+  final int availableCents;
+
+  /// Fatura atual (em aberto).
+  final int invoiceCents;
+  final DateTime? dueDate;
+  final DateTime? closeDate;
+
+  /// Compras recentes, da mais nova para a mais antiga.
+  final List<BankTx> purchases;
+
+  int get usedCents => (limitCents - availableCents).clamp(0, limitCents);
+  double get usedFraction => limitCents <= 0 ? 0 : usedCents / limitCents;
+  BankInfo get bank => BankInfo.byId(bankId);
+}
+
 /// Um banco conectado e tudo o que veio dele.
 class LinkedBank {
   LinkedBank({
@@ -201,8 +259,12 @@ class LinkedBank {
     required this.loans,
     required this.bills,
     required this.candles,
+    this.cards = const [],
     this.demo = true,
   });
+
+  /// Cartões de crédito deste banco.
+  final List<CardAccount> cards;
 
   final BankInfo bank;
   final DateTime connectedAt;

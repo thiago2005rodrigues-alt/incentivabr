@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/money.dart';
 import '../services/backend.dart';
+import '../services/prefs.dart';
 import '../domain/reminders.dart';
 import '../domain/release_curve.dart';
 import '../theme/tokens.dart';
@@ -52,7 +53,48 @@ class AppState extends ChangeNotifier {
     _resetLocal();
     account = acc;
     notifyListeners();
-    if (acc.isOwner) await loadRealBanks();
+    if (acc.isOwner) {
+      await loadRealBanks();
+      _autoSync();
+    }
+  }
+
+  /// Sincroniza sozinho ao entrar se a última sincronização tem mais de 6 horas.
+  Future<void> _autoSync() async {
+    final st = await refreshConnectionStatus();
+    final last = st.lastSyncAt;
+    if (st.configured && (last == null || DateTime.now().difference(last) > const Duration(hours: 6))) {
+      await syncRealBanks();
+    }
+  }
+
+  // ------------------------------------------------------------ Cartões
+
+  /// Cartões escondidos do painel (escolha da pessoa, guardada no aparelho).
+  final Set<String> hiddenCardIds = {};
+
+  List<CardAccount> get allCards => [for (final b in linkedBanks) ...b.cards];
+  List<CardAccount> get shownCards => allCards.where((c) => !hiddenCardIds.contains(c.id)).toList();
+
+  void setCardShown(String cardId, bool shown) {
+    shown ? hiddenCardIds.remove(cardId) : hiddenCardIds.add(cardId);
+    Prefs.saveHiddenCards(hiddenCardIds);
+    notifyListeners();
+  }
+
+  // ------------------------------------------------- Status da conexão real
+
+  ConnectionStatus? connStatus;
+
+  Future<ConnectionStatus> refreshConnectionStatus() async {
+    final st = await backend.connectionStatus();
+    connStatus = st;
+    if (st.lastSyncAt != null && (lastSyncAt == null || st.lastSyncAt!.isAfter(lastSyncAt!))) {
+      lastSyncAt = st.lastSyncAt;
+      lastSyncMessage ??= st.lastMessage;
+    }
+    notifyListeners();
+    return st;
   }
 
   /// Sai da conta e volta ao estado de conta nova.
@@ -71,6 +113,7 @@ class AppState extends ChangeNotifier {
     linkedBanks.clear();
     lastSyncMessage = null;
     lastSyncAt = null;
+    connStatus = null;
     _seedNewAccount();
   }
 
@@ -109,6 +152,7 @@ class AppState extends ChangeNotifier {
     if (r.ok) {
       lastSyncAt = DateTime.now();
       _setRealBanks(r.banks);
+      connStatus = await backend.connectionStatus();
     }
     notifyListeners();
     return r;
@@ -402,7 +446,7 @@ class AppState extends ChangeNotifier {
     if (isLinked(bankId) || consentMonths < 1 || consentMonths > 12) return false;
     final info = BankInfo.byId(bankId);
     if (info.id == BankInfo.incentiva.id) return false;
-    linkedBanks.add(bankSource.fetch(info, now: now, consentMonths: consentMonths));
+    linkedBanks.add(bankSource.fetch(info, now: now, consentMonths: consentMonths, holderName: userFullName));
     notifyListeners();
     return true;
   }

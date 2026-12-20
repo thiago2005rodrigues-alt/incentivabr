@@ -60,7 +60,17 @@ Deno.serve(async (req) => {
   const clientId = Deno.env.get("PLUGGY_CLIENT_ID");
   const clientSecret = Deno.env.get("PLUGGY_CLIENT_SECRET");
   const itemIds = (Deno.env.get("PLUGGY_ITEM_IDS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
-  if (!clientId || !clientSecret || itemIds.length === 0) {
+  const configured = !!clientId && !!clientSecret && itemIds.length > 0;
+
+  // { action: "status" }: diz se a conexão está configurada (sem revelar valores).
+  const body = await req.json().catch(() => ({}));
+  if (body?.action === "status") {
+    const { data: last } = await admin.from("bank_sync_runs").select("finished_at, ok, message")
+      .eq("user_id", user.id).not("finished_at", "is", null).order("started_at", { ascending: false }).limit(1).maybeSingle();
+    return json(200, { configurado: configured, conexoes: itemIds.length, ultima: last ?? null });
+  }
+
+  if (!configured) {
     return json(412, { erro: "Faltam as credenciais do Meu Pluggy nos segredos da função." });
   }
 
@@ -89,6 +99,14 @@ Deno.serve(async (req) => {
         continue;
       }
       const institution: string = item.connector?.name ?? "Banco";
+      // Nome do titular (produto Identity). Se não vier, o app usa o nome do perfil.
+      let holder: string | null = null;
+      try {
+        const id = await pluggy(`/identity?itemId=${itemId}`, apiKey);
+        holder = id.fullName ?? null;
+      } catch (_) {
+        holder = null;
+      }
 
       const accounts = (await pluggy(`/accounts?itemId=${itemId}`, apiKey)).results ?? [];
       for (const a of accounts) {
@@ -105,6 +123,12 @@ Deno.serve(async (req) => {
           // No cartão, o "saldo" é a fatura em aberto: entra como dívida.
           balance_cents: isCredit ? -Math.abs(cents(a.balance)) : cents(a.balance),
           credit_limit_cents: a.creditData?.creditLimit != null ? cents(a.creditData.creditLimit) : null,
+          holder_name: a.owner ?? holder,
+          card_brand: a.creditData?.brand ?? null,
+          card_level: a.creditData?.level ?? null,
+          available_limit_cents: a.creditData?.availableCreditLimit != null ? cents(a.creditData.availableCreditLimit) : null,
+          bill_due_date: a.creditData?.balanceDueDate ? day(a.creditData.balanceDueDate) : null,
+          bill_close_date: a.creditData?.balanceCloseDate ? day(a.creditData.balanceCloseDate) : null,
           currency: a.currencyCode ?? "BRL",
           updated_at: new Date().toISOString(),
         });
@@ -125,6 +149,9 @@ Deno.serve(async (req) => {
             amount_cents: signed,
             status: t.status ?? "POSTED",
             balance_after_cents: t.balance != null ? cents(t.balance) : null,
+            installment_text: t.creditCardMetadata?.totalInstallments > 1
+              ? `${t.creditCardMetadata.installmentNumber}/${t.creditCardMetadata.totalInstallments}`
+              : null,
           };
         });
         for (let i = 0; i < rows.length; i += 500) {
@@ -132,6 +159,21 @@ Deno.serve(async (req) => {
         }
         nTx += rows.length;
 
+        if (isCredit && a.creditData?.balanceDueDate && Math.abs(cents(a.balance)) > 0) {
+          // Fatura em aberto (ainda não fechada): entra nos avisos com o vencimento do cartão.
+          await admin.from("bank_bills").upsert({
+            id: `${a.id}-atual`,
+            user_id: user.id,
+            account_id: a.id,
+            institution,
+            kind: "cardInvoice",
+            title: `Fatura atual ${a.marketingName ?? a.name ?? "do cartão"}`,
+            due_date: day(a.creditData.balanceDueDate),
+            amount_cents: Math.abs(cents(a.balance)),
+            paid: false,
+          });
+          nBills++;
+        }
         if (isCredit) {
           try {
             const bills = (await pluggy(`/bills?accountId=${a.id}`, apiKey)).results ?? [];

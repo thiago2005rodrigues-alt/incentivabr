@@ -16,6 +16,23 @@ abstract final class Prefs {
     }
   }
 
+  static const _hiddenCards = 'cartoes_ocultos_v1';
+
+  /// Cartões que a pessoa escolheu não mostrar no painel.
+  static Future<Set<String>> hiddenCards() async {
+    try {
+      return ((await SharedPreferences.getInstance()).getStringList(_hiddenCards) ?? const <String>[]).toSet();
+    } catch (_) {
+      return <String>{};
+    }
+  }
+
+  static Future<void> saveHiddenCards(Set<String> ids) async {
+    try {
+      await (await SharedPreferences.getInstance()).setStringList(_hiddenCards, ids.toList());
+    } catch (_) {}
+  }
+
   static Future<void> markIntroSeen() async {
     try {
       await (await SharedPreferences.getInstance()).setBool(_introSeen, true);

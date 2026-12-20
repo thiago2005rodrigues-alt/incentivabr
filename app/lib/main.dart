@@ -14,6 +14,7 @@ Future<void> main() async {
   final state = AppState();
   // Só leituras locais antes de abrir: nada de esperar a rede aqui.
   state.showIntro = !await Prefs.introSeen();
+  state.hiddenCardIds.addAll(await Prefs.hiddenCards());
   var restoring = false;
   try {
     state.backend = await SupabaseBackend.init().timeout(const Duration(seconds: 4));
