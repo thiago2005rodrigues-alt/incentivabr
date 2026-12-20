@@ -97,8 +97,9 @@ class _Sh {
       : ellipse = true,
         values = const [];
 
-  const _Sh.p(this.values, {this.fill, this.stroke, this.sw = 0.013, this.alpha = 1})
+  const _Sh.p(this.values, {this.fill, this.stroke, this.sw = 0.013})
       : ellipse = false,
+        alpha = 1,
         cx = 0,
         cy = 0,
         rx = 0,
