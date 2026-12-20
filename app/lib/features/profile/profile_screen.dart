@@ -150,7 +150,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Center(child: Text('Incentiva BR · versão 0.3 (demonstração)', style: ts(13, color: C.ink3))),
+                Center(child: Text('Incentiva BR · versão 0.4 (demonstração)', style: ts(13, color: C.ink3))),
               ],
             ),
           ),

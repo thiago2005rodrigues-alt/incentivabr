@@ -17,6 +17,19 @@ Regra no código: `app/lib/domain/release_curve.dart`, testada em `app/test/rele
 ## Telas do mockup
 Boas-vindas e entrada · Início (saldo, travado, liberado) · Missões (ativas e concluídas) · Detalhe da missão (gráfico de liberação, trilha de etapas, histórico) · Registrar etapa (busca na fonte, confirmação, celebração) · Pop-up de continuidade · Nova missão em 4 passos (missão, valor, ritmo, revisão com consentimento LGPD) · Pix (enviar com teclado, receber com QR) · Extrato com filtros · Perfil (fontes de verificação, privacidade, parceiro regulado).
 
+## Novidades da v0.4 (seus bancos num lugar só)
+
+- **Aba Bancos**: painel com todos os bancos conectados pelo Open Finance. Gráfico principal com uma linha por banco, na cor de cada um (Nubank roxo, Banco do Brasil amarelo, Santander vermelho, Bradesco salmão, Itaú laranja e outros). Toque ou arraste para ver o saldo de cada banco no dia; toque no nome para esconder ou mostrar.
+- **Velas**: no mesmo gráfico, o modo Velas mostra o saldo diário do banco escolhido em velas na cor dele (cheia = subiu no dia, vazada = desceu). Cada banco também tem o próprio painel com velas, entrou/saiu/agendado, contas, empréstimos, movimentações filtráveis e o consentimento (com botão para desconectar).
+- **Contas por prioridade**: faturas, parcelas e boletos de todos os bancos numa fila só. Atrasadas primeiro (a mais atrasada no topo), depois as que vencem hoje, depois as mais próximas. A conta mais urgente aparece na Início e o sino mostra quantas estão atrasadas ou vencendo hoje.
+- **Regra dos avisos** (`app/lib/domain/reminders.dart`, testada em `test/reminders_test.dart`):
+  - R$ 1.000 ou mais: 30 dias, 7, 3 e 1 dia antes, e no dia.
+  - De R$ 200 a R$ 999,99: 7, 3 e 1 dia antes, e no dia.
+  - Abaixo de R$ 200: 3 e 1 dia antes, e no dia.
+  - Atrasada: com 1, 3, 7, 15 e 30 dias, e depois todo mês.
+- **Pagar**: com o saldo Incentiva (gera o lançamento no extrato) ou marcar "Já paguei" no outro banco, o que desliga os avisos.
+- **Dados de demonstração**: até a integração real, `DemoBankSource` (`app/lib/data/bank_source.dart`) gera 90 dias estáveis por banco. Para ligar os bancos de verdade, troque `AppState.bankSource` por uma fonte que fale com um agregador Open Finance (Pluggy, Belvo ou similar) pelo seu backend. O app nunca pede a senha do banco.
+
 ## Novidades da v0.2 (redesign)
 
 - **Abertura animada**: a logo (moeda com broto de ipê) é desenhada à mão na tela, com vinheta sonora original (`app/assets/audio/intro.wav`, gerada por síntese, sem samples de terceiros). Dá para pular, silenciar e rever pelo Perfil.
