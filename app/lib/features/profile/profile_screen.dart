@@ -183,7 +183,7 @@ class ProfileScreen extends StatelessWidget {
                   TextButton(onPressed: () => confirmSignOut(context), child: const Text('Voltar para a tela de entrada')),
                 ],
                 const SizedBox(height: Space.l),
-                Center(child: Text('Incentiva BR · versão 0.5 (demonstração)', style: ts(13, color: C.ink3))),
+                Center(child: Text('Incentiva BR · versão 0.6 (demonstração)', style: ts(13, color: C.ink3))),
               ],
             ),
           ),
