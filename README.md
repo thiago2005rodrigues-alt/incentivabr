@@ -3,7 +3,7 @@
 Conta digital com **missões de bem-estar**. Você trava um dinheiro seu (ex.: R$ 500) numa missão e libera uma parte a cada etapa cumprida: correr 5 km, meditar 10 minutos, passar uma semana sem delivery. Quem continua sem resgatar vê cada etapa liberar mais.
 
 > Fase 1: **mockup navegável em Flutter**, com dados falsos e nenhuma chamada de rede.
-> Mockup publicado: https://thiago2005rodrigues-alt.github.io/incentivabr/
+> Mockup publicado pela Vercel (veja "Publicar na Vercel").
 
 ## Como a missão funciona
 1. Trave um valor (mínimo R$ 20). Ele continua seu.
