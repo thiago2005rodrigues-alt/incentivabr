@@ -42,7 +42,7 @@ class PixScreen extends StatelessWidget {
                     _PixAction(icon: PhosphorIconsRegular.key, label: 'Minhas chaves', onTap: () => _soon(context)),
                   ],
                 ),
-                const SectionHeader('Contatos frequentes'),
+                SectionHeader(AppScope.of(context).demo ? 'Contatos frequentes' : 'Seus contatos'),
                 AppCard(
                   padding: const EdgeInsets.symmetric(vertical: Space.xs),
                   child: Column(
@@ -71,7 +71,7 @@ class PixScreen extends StatelessWidget {
 
   void _soon(BuildContext context) {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Disponível na fase 2, com a câmera e o parceiro Pix.')),
+      const SnackBar(content: Text('O leitor de QR Code chega na próxima versão.')),
     );
   }
 }
@@ -352,7 +352,7 @@ class PixReceiveScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: Space.m),
                 Text(
-                  'Mockup: este QR é ilustrativo. Na fase 2 o código vem do parceiro (Asaas) com valor e identificador.',
+                  'Versão de demonstração: este QR Code ainda não recebe pagamentos.',
                   style: ts(13, color: C.ink3, height: 1.4),
                   textAlign: TextAlign.center,
                 ),

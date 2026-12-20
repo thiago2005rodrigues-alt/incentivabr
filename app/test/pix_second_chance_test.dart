@@ -9,6 +9,7 @@ Future<void> _openPixTo(WidgetTester tester, AppState state, String contact) asy
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(IncentivaApp(state: state));
+  await tester.ensureVisible(find.text('Abrir minha conta grátis'));
   await tester.tap(find.text('Abrir minha conta grátis'));
   await tester.pumpAndSettle();
   await tester.tap(find.text('Pix').hitTestable().last);
@@ -27,7 +28,7 @@ Future<void> _openPixTo(WidgetTester tester, AppState state, String contact) asy
 
 void main() {
   testWidgets('gasto com cigarro abre a segunda chance e desistir guarda o valor', (tester) async {
-    final state = AppState()..showIntro = false;
+    final state = AppState(demo: true)..showIntro = false;
     final balance = state.balanceCents;
     final avoided = state.avoidedTotalCents;
     await _openPixTo(tester, state, 'Carlos Lima');
@@ -48,7 +49,7 @@ void main() {
   });
 
   testWidgets('gasto com mercado vai direto para a confirmação e envia com o motivo', (tester) async {
-    final state = AppState()..showIntro = false;
+    final state = AppState(demo: true)..showIntro = false;
     final balance = state.balanceCents;
     await _openPixTo(tester, state, 'Carlos Lima');
 

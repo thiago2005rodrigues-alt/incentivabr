@@ -5,6 +5,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../insights/insights_screen.dart';
+import '../open_finance/open_finance_screen.dart';
 import '../pix/pix_screen.dart';
 import '../statement/statement_screen.dart';
 import 'theme_sheet.dart';
@@ -45,6 +46,7 @@ final _groups = <(String, List<_Item>)>[
       _Item(PhosphorIconsRegular.qrCode, 'Receber', (c, g) => _push(c, const PixReceiveScreen())),
       _Item(PhosphorIconsRegular.receipt, 'Extrato', (c, g) => _push(c, const StatementScreen())),
       _Item(PhosphorIconsRegular.chartPieSlice, 'Meus gastos', (c, g) => _push(c, const InsightsScreen())),
+      _Item(PhosphorIconsRegular.bank, 'Outros bancos', (c, g) => _push(c, const OpenFinanceScreen())),
     ]
   ),
   (

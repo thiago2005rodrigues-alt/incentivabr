@@ -4542,9 +4542,12 @@ abstract final class PhosphorIconsDuotone {
 /// Camada de fundo (preenchimento suave) de cada ícone duotone usado no app,
 /// pelo codePoint do traço.
 const phosphorDuotoneFill = <int, IconData>{
+  0xe039: IconData(0xe038, fontFamily: 'PhosphorDuotone'),
+  0xe0b5: IconData(0xe0b4, fontFamily: 'PhosphorDuotone'),
   0xe157: IconData(0xe156, fontFamily: 'PhosphorDuotone'),
   0xe15b: IconData(0xe15a, fontFamily: 'PhosphorDuotone'),
   0xe6cd: IconData(0xe6cc, fontFamily: 'PhosphorDuotone'),
+  0xe309: IconData(0xe308, fontFamily: 'PhosphorDuotone'),
   0xe6c9: IconData(0xe6c8, fontFamily: 'PhosphorDuotone'),
   0xea05: IconData(0xea04, fontFamily: 'PhosphorDuotone'),
   0xecc3: IconData(0xecc2, fontFamily: 'PhosphorDuotone'),
@@ -4553,4 +4556,5 @@ const phosphorDuotoneFill = <int, IconData>{
   0xe3f1: IconData(0xe3ec, fontFamily: 'PhosphorDuotone'),
   0xe401: IconData(0xe3fe, fontFamily: 'PhosphorDuotone'),
   0xe40f: IconData(0xe40c, fontFamily: 'PhosphorDuotone'),
+  0xe6a3: IconData(0xe6a2, fontFamily: 'PhosphorDuotone'),
 };

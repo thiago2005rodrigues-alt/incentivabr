@@ -63,6 +63,7 @@ class InvestScreen extends StatelessWidget {
                                 style: ts(34, weight: FontWeight.w800, display: true, tabular: true, color: C.onPrimary),
                               ),
                         const SizedBox(height: Space.s),
+                        if (state.investedTotalCents > 0)
                         Row(
                           children: [
                             Icon(PhosphorIconsRegular.trendUp, size: 18, color: C.onPrimary),
@@ -82,7 +83,9 @@ class InvestScreen extends StatelessWidget {
                             const SizedBox(width: Space.m),
                             Expanded(
                               child: Text(
-                                '${state.investStreakMonths} meses seguidos investindo',
+                                state.investStreakMonths == 0
+                                    ? 'Comece sua sequência este mês'
+                                    : '${state.investStreakMonths} ${state.investStreakMonths == 1 ? 'mês seguido' : 'meses seguidos'} investindo',
                                 style: ts(15, weight: FontWeight.w700, color: C.onPrimary),
                               ),
                             ),
@@ -141,7 +144,7 @@ class InvestScreen extends StatelessWidget {
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
-                        'Mockup: produtos, taxas e rendimentos são de exemplo. Na versão real eles vêm de uma '
+                        'Versão de demonstração: produtos, taxas e rendimentos são de exemplo. Na versão final eles vêm de uma '
                         'instituição autorizada pelo Banco Central, com a taxa do dia. Rentabilidade passada não '
                         'garante rentabilidade futura, e isto não é recomendação de investimento.',
                         style: ts(12.5, color: C.ink3, height: 1.4),
@@ -269,10 +272,11 @@ class _SimulatorState extends State<_Simulator> {
           const SizedBox(height: Space.l),
           AreaLineChart(values: sampled, secondary: contributed),
           const SizedBox(height: Space.s),
-          Row(
+          Wrap(
+            spacing: Space.l,
+            runSpacing: Space.xs,
             children: [
               _Key(color: C.mata, label: 'Com rendimento'),
-              const SizedBox(width: Space.l),
               _Key(color: C.ink3, label: 'Só o que você guardou'),
             ],
           ),

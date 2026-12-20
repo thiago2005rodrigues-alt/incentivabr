@@ -9,11 +9,12 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final state = AppState()..showIntro = false;
+    final state = AppState(demo: true)..showIntro = false;
     final before = state.balanceCents;
     await tester.pumpWidget(IncentivaApp(state: state));
 
-    await tester.tap(find.text('Abrir minha conta grátis'));
+    await tester.ensureVisible(find.text('Abrir minha conta grátis'));
+  await tester.tap(find.text('Abrir minha conta grátis'));
     await tester.pumpAndSettle();
     expect(find.text('Olá, Ana'), findsOneWidget);
 

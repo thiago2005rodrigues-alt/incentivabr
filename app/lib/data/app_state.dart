@@ -8,11 +8,14 @@ import 'models.dart';
 /// Estado do mockup. Tudo em memória, sem rede.
 /// Na fase 2 vira um repositório que conversa com a API Incentiva.
 class AppState extends ChangeNotifier {
-  AppState({DateTime? now}) : now = now ?? DateTime.now() {
-    _seed();
+  /// Conta nova (R\$ 500 do primeiro depósito, sem missões nem investimentos).
+  /// Com [demo] true, carrega a conta de demonstração usada nos testes.
+  AppState({DateTime? now, this.demo = false}) : now = now ?? DateTime.now() {
+    demo ? _seedDemo() : _seedNewAccount();
   }
 
   final DateTime now;
+  final bool demo;
 
   /// Menor valor que dá para travar numa missão (R\$ 20).
   static const minLockCents = 2000;
@@ -311,6 +314,8 @@ class AppState extends ChangeNotifier {
     if (existing.isEmpty) investments.add(pos);
     pos.principalCents += cents;
     if (goal != null && goal.trim().isNotEmpty) pos.goal = goal.trim();
+    // O primeiro aporte do mês mantém (ou começa) a sequência de meses investindo.
+    if (investedThisMonthCents == 0) investStreakMonths += 1;
     investedThisMonthCents += cents;
     transactions.insert(
       0,
@@ -545,7 +550,23 @@ class AppState extends ChangeNotifier {
 
   String money(int cents) => hideValues ? 'R\$ ••••' : formatBRL(cents);
 
-  void _seed() {
+  /// Conta recém-aberta: só o primeiro depósito.
+  void _seedNewAccount() {
+    balanceCents = 50000;
+    investStreakMonths = 0;
+    investedThisMonthCents = 0;
+    healthConsent = false;
+    connections.updateAll((_, __) => false);
+    transactions.add(Transaction(
+      title: 'Pix recebido',
+      subtitle: 'Primeiro depósito na conta',
+      amountCents: 50000,
+      date: now,
+      kind: TxKind.pixIn,
+    ));
+  }
+
+  void _seedDemo() {
     DateTime daysAgo(int d, [int h = 7]) =>
         DateTime(now.year, now.month, now.day, h, 12).subtract(Duration(days: d));
 
