@@ -17,6 +17,11 @@ Regra no código: `app/lib/domain/release_curve.dart`, testada em `app/test/rele
 ## Telas do mockup
 Boas-vindas e entrada · Início (saldo, travado, liberado) · Missões (ativas e concluídas) · Detalhe da missão (gráfico de liberação, trilha de etapas, histórico) · Registrar etapa (busca na fonte, confirmação, celebração) · Pop-up de continuidade · Nova missão em 4 passos (missão, valor, ritmo, revisão com consentimento LGPD) · Pix (enviar com teclado, receber com QR) · Extrato com filtros · Perfil (fontes de verificação, privacidade, parceiro regulado).
 
+## Publicar na Vercel
+1. Na Vercel: **Add New → Project** e importe este repositório.
+2. Não mude nada: o `vercel.json` já define o build (`scripts/vercel-build.sh` baixa o Flutter stable e gera `app/build/web`).
+3. Clique em **Deploy**. O primeiro build leva uns 3 a 5 minutos.
+
 ## Rodar localmente
 ```bash
 cd app
