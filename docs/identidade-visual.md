@@ -77,27 +77,103 @@ Nunca misture com Material Icons.
 
 ## Prompts para os banners
 
-Feitos para o ChatGPT (gerador de imagem) ou o Nano Banana. Gere em **formato
-horizontal 3:2 (1536 × 1024)** e deixe o assunto principal **no centro**, porque
-no celular a foto é cortada nas laterais. Deixe a **parte de baixo mais calma**,
-porque o título do banner fica ali. Salve como JPG de até 400 KB em
-`app/assets/banners/` com o nome indicado.
+Cada prompt gera o **banner pronto**: foto, título, ícones e cores da marca. Use
+o ChatGPT (gerador de imagem) ou o Nano Banana.
 
-Estilo comum a todos (já incluído em cada prompt): fotografia editorial
-brasileira, luz natural quente, pessoas reais e diversas, alegria genuína, sem
-texto e sem logotipos na imagem.
+**Formato:** quadrado **1:1 (1080 × 1080)**. No celular o banner é quase
+quadrado, e assim nenhum texto é cortado.
 
-**1. `boas-vindas-1.jpg`: caminhada**
-> Fotografia editorial de três amigos brasileiros de idades e tons de pele diferentes caminhando e rindo juntos num parque arborizado de uma cidade brasileira, no fim da tarde, roupas esportivas casuais com detalhes em verde-escuro e amarelo, ipês amarelos floridos ao fundo, luz dourada suave, profundidade de campo rasa, sensação de leveza e companheirismo, assunto centralizado, parte inferior da imagem com grama e caminho desfocados, sem texto, sem logotipos, formato 3:2.
+**Zonas livres:** o app desenha o logo no canto superior esquerdo e os
+pontinhos do carrossel embaixo. Por isso os prompts pedem os **12% de cima e os
+10% de baixo sem texto**. Salve como JPG de até 400 KB em `app/assets/banners/`
+com o nome indicado. Quando as fotos chegarem, o app deixa de escrever o título
+por cima, porque ele já vem na imagem.
 
-**2. `boas-vindas-2.jpg`: sol da manhã**
-> Fotografia editorial de uma mulher brasileira de cerca de 35 anos, sorrindo de olhos fechados, sentindo o sol da manhã numa varanda com plantas, segurando uma caneca de café, roupa confortável, luz do amanhecer entrando de lado, tons quentes de amarelo e verde, sensação de calma e recomeço, assunto centralizado, parte inferior com tons suaves e desfocados, sem texto, sem logotipos, formato 3:2.
+**Dicas para o texto sair certo:**
+- Gere 2 ou 3 variações e escolha a que tiver os acentos corretos.
+- Se uma palavra sair errada, peça só a correção: *"corrija o texto para
+  exatamente: …, mantendo todo o resto igual"*. O Nano Banana é ótimo nisso.
+- Mantenha os títulos curtos, como estão aqui. IA erra mais em frases longas.
 
-**3. `boas-vindas-3.jpg`: exercício juntos**
-> Fotografia editorial de um homem brasileiro de cerca de 40 anos e um jovem de cerca de 20, pai e filho, correndo juntos na orla de uma praia brasileira ao amanhecer, sorrindo um para o outro, tênis de corrida e camisetas verdes, céu limpo com tons de pêssego, movimento natural, energia positiva, assunto centralizado, parte inferior com a calçada desfocada, sem texto, sem logotipos, formato 3:2.
+### 1. `boas-vindas-1.jpg`: caminhada
 
-**4. `boas-vindas-4.jpg`: o lado do bem**
-> Fotografia editorial de um homem brasileiro de cerca de 30 anos, sorrindo aliviado, recebendo um abraço de apoio de uma amiga ao ar livre num parque pela manhã, luz suave do sol entre as árvores, sensação de vitória pessoal, superação e recomeço, roupas claras, clima de esperança, nenhum cigarro, bebida ou droga visível na cena, assunto centralizado, parte inferior desfocada, sem texto, sem logotipos, formato 3:2.
+```
+Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro chamado Incentiva BR, estilo campanha de banco premium (como Nubank, Itaú, Inter), acabamento profissional.
+
+FOTO: três amigos brasileiros de idades e tons de pele diferentes (uma mulher negra de ~30 anos, um homem de ~45 anos, uma jovem de ~22 anos) caminhando lado a lado e rindo de verdade num parque arborizado de cidade brasileira, fim de tarde, ipês amarelos floridos ao fundo, roupas esportivas casuais em tons de verde-escuro, branco e amarelo, tênis de corrida. Fotografia editorial, lente 50mm, f/2.0, luz dourada lateral, pele natural com textura real, mãos e rostos anatômicos corretos, profundidade de campo rasa. As pessoas ocupam a metade direita da imagem.
+
+COMPOSIÇÃO: lado esquerdo com um degradê suave do verde-escuro #0F5A43 (opaco na borda esquerda) para transparente, criando área limpa para o texto. Deixe os 12% superiores e os 10% inferiores sem nenhum texto ou ícone.
+
+TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda, na área verde):
+Título grande, branco, fonte sans-serif geométrica extra-negrito, 2 linhas: "Cada passo vale."
+Subtítulo menor, branco 85% de opacidade, fonte sans-serif regular, até 2 linhas: "Caminhe, cuide de você e veja seu dinheiro crescer."
+
+ÍCONES: abaixo do subtítulo, uma fileira de 3 ícones de traço fino arredondado, em amarelo #F4B000, dentro de círculos brancos translúcidos: um tênis, uma moeda com um pequeno broto de duas folhas saindo do topo, um coração.
+
+PALETA: verde-mata #0F5A43, amarelo-ipê #F4B000, branco. Sem nenhum outro texto além do indicado, sem logotipos, sem marcas de roupas, sem marca d'água.
+```
+
+### 2. `boas-vindas-2.jpg`: sol da manhã
+
+```
+Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro chamado Incentiva BR, estilo campanha de banco premium, acabamento profissional.
+
+FOTO: mulher brasileira de ~35 anos, cabelo cacheado preso, sorrindo de olhos fechados e rosto levemente erguido para o sol da manhã, numa varanda de apartamento com plantas (costela-de-adão, samambaia), segurando uma caneca de café com as duas mãos, camiseta branca e calça de linho. Fotografia editorial, lente 85mm, f/1.8, luz do amanhecer entrando pela direita com leve brilho (lens flare suave), tons quentes. A mulher ocupa a metade direita da imagem.
+
+COMPOSIÇÃO: lado esquerdo com degradê de amarelo-ipê quente #F4B000 para creme #FFF3DC, área limpa para texto. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
+
+TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda):
+Título grande, verde-escuro #10231C, fonte sans-serif geométrica extra-negrito, 3 linhas: "Bom dia para você e para o seu bolso."
+Subtítulo menor, verde-escuro 80% de opacidade, fonte sans-serif regular: "Começar o dia com sol é começar bem."
+
+ÍCONES: fileira de 3 ícones de traço fino arredondado em verde-mata #0F5A43, dentro de círculos brancos: um sol nascendo, uma xícara, um cofrinho de porquinho.
+
+PALETA: amarelo-ipê #F4B000, creme #FFF3DC, verde-mata #0F5A43. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
+```
+
+### 3. `boas-vindas-3.jpg`: exercício juntos
+
+```
+Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro chamado Incentiva BR, estilo campanha de banco premium, acabamento profissional.
+
+FOTO: pai brasileiro de ~45 anos e filho de ~20 anos correndo juntos na orla de uma praia brasileira ao amanhecer, sorrindo um para o outro em movimento natural, camisetas verde-escuras e tênis de corrida, mar calmo e céu limpo com tons de pêssego e azul. Fotografia editorial esportiva, lente 70mm, f/2.8, leve desfoque de movimento nos pés, luz rasante do sol nascente. Os dois ocupam a metade direita da imagem.
+
+COMPOSIÇÃO: lado esquerdo com degradê de azul-cofre #24457A (opaco na borda) para transparente. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
+
+TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda, em branco):
+Título grande, fonte sans-serif geométrica extra-negrito, 3 linhas: "Seu dinheiro rende enquanto você se cuida."
+Destaque pequeno em formato de etiqueta arredondada amarela #F4B000 com texto verde-escuro: "Investimentos a partir de R$ 1"
+
+ÍCONES: fileira de 3 ícones de traço fino arredondado em branco, dentro de círculos translúcidos: uma seta de gráfico subindo, um troféu, um tênis de corrida.
+
+PALETA: azul-cofre #24457A, amarelo-ipê #F4B000, branco. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
+```
+
+### 4. `boas-vindas-4.jpg`: o lado do bem
+
+```
+Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro chamado Incentiva BR, estilo campanha de banco premium, acabamento profissional, tom de esperança e superação.
+
+FOTO: homem brasileiro de ~30 anos sorrindo aliviado, olhos levemente marejados de alegria, recebendo um abraço de apoio de uma amiga ao ar livre num parque pela manhã; luz do sol atravessando as árvores (raios suaves), roupas claras, clima de vitória pessoal e recomeço. Nenhum cigarro, bebida, droga ou objeto de aposta visível na cena. Fotografia editorial documental, lente 50mm, f/2.0, pele natural, mãos anatômicas corretas. A dupla ocupa a metade direita da imagem.
+
+COMPOSIÇÃO: lado esquerdo com degradê de roxo-mente #5B45A8 para verde-mata #0F5A43, quase opaco na borda e transparente perto das pessoas. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
+
+TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda, em branco):
+Título grande, fonte sans-serif geométrica extra-negrito, 3 linhas: "Escolha o lado do bem. Todo dia."
+Subtítulo menor, branco 85% de opacidade: "Largar um vício também é investir em você."
+
+ÍCONES: fileira de 3 ícones de traço fino arredondado em amarelo #F4B000, dentro de círculos brancos translúcidos: um escudo com um visto, um coração, um broto de duas folhas.
+
+PALETA: roxo-mente #5B45A8, verde-mata #0F5A43, amarelo-ipê #F4B000, branco. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
+```
+
+### Com o Jaguá no banner (opcional)
+
+Envie `marca/jagua-cheer.png` junto com qualquer prompt acima e acrescente:
+
+```
+Inclua no canto inferior direito, sem cobrir os rostos, o personagem da imagem de referência (uma onça-pintada mascote com faixa amarela e camiseta verde), em estilo ilustração 3D suave, acenando, ocupando cerca de 20% da altura do banner. Mantenha exatamente o mesmo personagem, as mesmas cores e os mesmos detalhes da referência.
+```
 
 ### Prompts extras: banners da Início (opcional)
 

@@ -1,4 +1,4 @@
-Fotos dos banners da tela de entrada (formato JPG, 1536 x 1024, até 400 KB cada):
+Banners da tela de entrada (JPG quadrado 1080 x 1080, até 400 KB cada, já com título e ícones):
 
   boas-vindas-1.jpg  caminhada ao ar livre, pessoas sorrindo
   boas-vindas-2.jpg  sol da manhã, começo de dia
