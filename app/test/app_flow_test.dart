@@ -15,7 +15,7 @@ void main() {
 
     await tester.tap(find.text('Abrir minha conta grátis'));
     await tester.pumpAndSettle();
-    expect(find.text('Oi, Ana'), findsOneWidget);
+    expect(find.text('Olá, Ana'), findsOneWidget);
 
     await tester.tap(find.text('Missões').hitTestable().first);
     await tester.pumpAndSettle();

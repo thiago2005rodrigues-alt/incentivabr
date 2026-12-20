@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/models.dart';
 import '../../domain/money.dart';
@@ -53,7 +54,7 @@ class _ContinuitySheet extends StatelessWidget {
                   width: 64,
                   height: 64,
                   decoration: BoxDecoration(color: C.ipeSoft, shape: BoxShape.circle),
-                  child: Icon(Icons.eco_rounded, color: C.bolso, size: 34),
+                  child: Icon(PhosphorIconsRegular.plant, color: C.bolso, size: 34),
                 ),
               ),
             ),
@@ -84,7 +85,7 @@ class _ContinuitySheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.trending_up_rounded, color: C.mata),
+                      Icon(PhosphorIconsRegular.trendUp, color: C.mata),
                       const SizedBox(width: Space.s),
                       Expanded(child: Text('Deixar rendendo', style: ts(17, weight: FontWeight.w800))),
                       if (percent > 0)
@@ -137,7 +138,7 @@ class _ContinuitySheet extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.account_balance_wallet_outlined, color: C.ink2),
+                      Icon(PhosphorIconsRegular.wallet, color: C.ink2),
                       const SizedBox(width: Space.s),
                       Expanded(child: Text('Resgatar agora', style: ts(17, weight: FontWeight.w800))),
                     ],

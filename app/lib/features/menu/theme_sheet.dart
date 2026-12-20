@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../theme/tokens.dart';
@@ -118,7 +119,7 @@ class _ThemeOption extends StatelessWidget {
                       ],
                     ),
                   ),
-                  if (selected) Icon(Icons.check_circle_rounded, color: C.mata),
+                  if (selected) Icon(PhosphorIconsRegular.checkCircle, color: C.mata),
                 ],
               ),
             ),

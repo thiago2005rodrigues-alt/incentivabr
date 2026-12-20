@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../domain/cpf.dart';
@@ -140,7 +141,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   FilledButton.icon(
                     onPressed: _enter,
                     style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                    icon: const Icon(Icons.fingerprint_rounded),
+                    icon: const Icon(PhosphorIconsRegular.fingerprint),
                     label: const Text('Entrar com biometria'),
                   ),
                   const SizedBox(height: Space.s),
@@ -174,9 +175,9 @@ class _HowItWorks extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final steps = [
-      (Icons.lock_outline_rounded, C.cofre, C.cofreSoft, 'Trave R\$ 500 numa missão'),
-      (Icons.directions_run_rounded, C.mata, C.mataSoft, 'Corra 5 km e libere R\$ 5'),
-      (Icons.eco_outlined, C.bolso, C.ipeSoft, 'Continue e cada etapa libera mais'),
+      (PhosphorIconsRegular.lockSimple, C.cofre, C.cofreSoft, 'Trave R\$ 500 numa missão'),
+      (PhosphorIconsRegular.personSimpleRun, C.mata, C.mataSoft, 'Corra 5 km e libere R\$ 5'),
+      (PhosphorIconsRegular.plant, C.bolso, C.ipeSoft, 'Continue e cada etapa libera mais'),
     ];
     return Column(
       children: [

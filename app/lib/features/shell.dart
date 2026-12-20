@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
+import '../theme/tokens.dart';
 import 'home/home_screen.dart';
 import 'invest/invest_screen.dart';
 import 'missions/missions_screen.dart';
@@ -34,36 +36,40 @@ class AppShellState extends State<AppShell> {
           const ProfileScreen(),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: goTo,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: 'Início',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.flag_outlined),
-            selectedIcon: Icon(Icons.flag_rounded),
-            label: 'Missões',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.pix_outlined),
-            selectedIcon: Icon(Icons.pix_rounded),
-            label: 'Pix',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.trending_up_outlined),
-            selectedIcon: Icon(Icons.trending_up_rounded),
-            label: 'Investir',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline_rounded),
-            selectedIcon: Icon(Icons.person_rounded),
-            label: 'Perfil',
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: C.line.withValues(alpha: 0.7)))),
+        child: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: goTo,
+          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(PhosphorIconsRegular.house),
+              selectedIcon: Icon(PhosphorIconsFill.house),
+              label: 'Início',
+            ),
+            NavigationDestination(
+              icon: Icon(PhosphorIconsRegular.flag),
+              selectedIcon: Icon(PhosphorIconsFill.flag),
+              label: 'Missões',
+            ),
+            NavigationDestination(
+              icon: Icon(PhosphorIconsRegular.pixLogo),
+              selectedIcon: Icon(PhosphorIconsFill.pixLogo),
+              label: 'Pix',
+            ),
+            NavigationDestination(
+              icon: Icon(PhosphorIconsRegular.chartLineUp),
+              selectedIcon: Icon(PhosphorIconsFill.chartLineUp),
+              label: 'Investir',
+            ),
+            NavigationDestination(
+              icon: Icon(PhosphorIconsRegular.user),
+              selectedIcon: Icon(PhosphorIconsFill.user),
+              label: 'Perfil',
+            ),
+          ],
+        ),
       ),
     );
   }

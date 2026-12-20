@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -111,7 +112,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.local_fire_department_outlined, color: C.bolso),
+                              Icon(PhosphorIconsRegular.fire, color: C.bolso),
                               const SizedBox(width: Space.s),
                               Expanded(child: Text('Hábitos que pesam', style: ts(17, weight: FontWeight.w700))),
                             ],
@@ -136,7 +137,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                             onPressed: () => Navigator.of(context).push(
                               MaterialPageRoute<void>(builder: (_) => const InvestScreen(standalone: true)),
                             ),
-                            icon: const Icon(Icons.trending_up_rounded),
+                            icon: const Icon(PhosphorIconsRegular.trendUp),
                             label: const Text('Ver onde investir'),
                           ),
                         ],
@@ -172,7 +173,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                     padding: const EdgeInsets.all(Space.xl),
                     child: Row(
                       children: [
-                        Icon(Icons.shield_moon_outlined, color: C.mata, size: 30),
+                        Icon(PhosphorIconsRegular.shieldCheck, color: C.mata, size: 30),
                         const SizedBox(width: Space.m),
                         Expanded(
                           child: Column(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -216,19 +217,19 @@ class _SecondChanceScreenState extends State<SecondChanceScreen> with SingleTick
                     child: Column(
                       children: [
                         _Fact(
-                          icon: Icons.trending_up_rounded,
+                          icon: PhosphorIconsRegular.trendUp,
                           color: C.mata,
                           text: 'Guardado e rendendo, em 1 ano viraria cerca de ${formatBRL(inYear)}.',
                         ),
                         if (monthSpent > 0)
                           _Fact(
-                            icon: Icons.calendar_month_rounded,
+                            icon: PhosphorIconsRegular.calendarBlank,
                             color: C.bolso,
                             text: 'Nos últimos 30 dias, ${r.label.toLowerCase()} já levou ${state.money(monthSpent)}.',
                           ),
                         if (state.avoided.isNotEmpty)
                           _Fact(
-                            icon: Icons.shield_moon_outlined,
+                            icon: PhosphorIconsRegular.shieldCheck,
                             color: C.cofre,
                             text: 'Você já segurou ${state.money(state.avoidedTotalCents)} em outras vezes. Dá para segurar de novo.',
                           ),
@@ -247,7 +248,7 @@ class _SecondChanceScreenState extends State<SecondChanceScreen> with SingleTick
                       ),
                       child: Row(
                         children: [
-                          Icon(suggested.category == MissionCategory.habito ? Icons.flag_rounded : Icons.flag_outlined, color: C.mata),
+                          Icon(suggested.category == MissionCategory.habito ? PhosphorIconsRegular.flagBanner : PhosphorIconsRegular.flag, color: C.mata),
                           const SizedBox(width: Space.m),
                           Expanded(
                             child: Text.rich(TextSpan(style: ts(14.5, height: 1.4), children: [
@@ -256,7 +257,7 @@ class _SecondChanceScreenState extends State<SecondChanceScreen> with SingleTick
                               const TextSpan(text: ' libera dinheiro a cada dia que você vencer.'),
                             ])),
                           ),
-                          Icon(Icons.chevron_right_rounded, color: C.ink3),
+                          Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
                         ],
                       ),
                     ),
@@ -266,7 +267,7 @@ class _SecondChanceScreenState extends State<SecondChanceScreen> with SingleTick
                 FilledButton.icon(
                   onPressed: () => _done(SecondChanceResult.saved),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                  icon: const Icon(Icons.savings_rounded),
+                  icon: const Icon(PhosphorIconsRegular.piggyBank),
                   label: Text('Desistir e guardar ${formatBRLShort(widget.cents)} no cofrinho'),
                 ),
                 const SizedBox(height: Space.s),

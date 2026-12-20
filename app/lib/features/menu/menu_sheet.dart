@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
@@ -40,24 +41,24 @@ final _groups = <(String, List<_Item>)>[
   (
     'Conta',
     [
-      _Item(Icons.pix_rounded, 'Pix', (c, g) => _tab(c, g, Tabs.pix)),
-      _Item(Icons.qr_code_2_rounded, 'Receber', (c, g) => _push(c, const PixReceiveScreen())),
-      _Item(Icons.receipt_long_outlined, 'Extrato', (c, g) => _push(c, const StatementScreen())),
-      _Item(Icons.pie_chart_outline_rounded, 'Meus gastos', (c, g) => _push(c, const InsightsScreen())),
+      _Item(PhosphorIconsRegular.pixLogo, 'Pix', (c, g) => _tab(c, g, Tabs.pix)),
+      _Item(PhosphorIconsRegular.qrCode, 'Receber', (c, g) => _push(c, const PixReceiveScreen())),
+      _Item(PhosphorIconsRegular.receipt, 'Extrato', (c, g) => _push(c, const StatementScreen())),
+      _Item(PhosphorIconsRegular.chartPieSlice, 'Meus gastos', (c, g) => _push(c, const InsightsScreen())),
     ]
   ),
   (
     'Futuro',
     [
-      _Item(Icons.trending_up_rounded, 'Investir', (c, g) => _tab(c, g, Tabs.invest)),
-      _Item(Icons.calculate_outlined, 'Simulador', (c, g) => _tab(c, g, Tabs.invest)),
+      _Item(PhosphorIconsRegular.trendUp, 'Investir', (c, g) => _tab(c, g, Tabs.invest)),
+      _Item(PhosphorIconsRegular.calculator, 'Simulador', (c, g) => _tab(c, g, Tabs.invest)),
     ]
   ),
   (
     'Você',
     [
-      _Item(Icons.person_outline_rounded, 'Perfil', (c, g) => _tab(c, g, Tabs.profile)),
-      _Item(Icons.palette_outlined, 'Aparência', (c, g) {
+      _Item(PhosphorIconsRegular.user, 'Perfil', (c, g) => _tab(c, g, Tabs.profile)),
+      _Item(PhosphorIconsRegular.palette, 'Aparência', (c, g) {
         final nav = Navigator.of(c);
         nav.pop();
         showThemeSheet(nav.context);

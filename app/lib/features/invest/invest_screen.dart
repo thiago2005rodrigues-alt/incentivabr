@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -64,7 +65,7 @@ class InvestScreen extends StatelessWidget {
                         const SizedBox(height: Space.s),
                         Row(
                           children: [
-                            Icon(Icons.trending_up_rounded, size: 18, color: C.onPrimary),
+                            Icon(PhosphorIconsRegular.trendUp, size: 18, color: C.onPrimary),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
@@ -111,7 +112,7 @@ class InvestScreen extends StatelessWidget {
                 const SizedBox(height: Space.m),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 100),
-                  child: SupportNote(cheer, icon: Icons.auto_awesome_rounded),
+                  child: SupportNote(cheer, icon: PhosphorIconsRegular.sparkle),
                 ),
                 if (state.investments.isNotEmpty) ...[
                   const SectionHeader('Seus objetivos'),
@@ -136,7 +137,7 @@ class InvestScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 18, color: C.ink3),
+                    Icon(PhosphorIconsRegular.info, size: 18, color: C.ink3),
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
@@ -174,7 +175,7 @@ class _Flame extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(color: C.ipe, shape: BoxShape.circle),
-        child: Icon(Icons.local_fire_department_rounded, color: const Color(0xFF3A2400), semanticLabel: '$count meses'),
+        child: Icon(PhosphorIconsRegular.fire, color: const Color(0xFF3A2400), semanticLabel: '$count meses'),
       ),
     );
   }
@@ -359,7 +360,7 @@ class _ProductCard extends StatelessWidget {
               ],
             ),
           ),
-          Icon(Icons.chevron_right_rounded, color: C.ink3),
+          Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
         ],
       ),
     );
@@ -481,7 +482,7 @@ class _InvestSheetState extends State<_InvestSheet> {
                       ));
                     },
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-              icon: const Icon(Icons.trending_up_rounded),
+              icon: const Icon(PhosphorIconsRegular.trendUp),
               label: Text('Investir ${formatBRLShort(_cents)}'),
             ),
             if (position != null) ...[

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../domain/release_curve.dart';
 
@@ -20,10 +21,10 @@ extension MissionCategoryInfo on MissionCategory {
       };
 
   IconData get icon => switch (this) {
-        MissionCategory.corpo => Icons.directions_run_rounded,
-        MissionCategory.mente => Icons.self_improvement_rounded,
-        MissionCategory.bolso => Icons.savings_outlined,
-        MissionCategory.habito => Icons.smoke_free_rounded,
+        MissionCategory.corpo => PhosphorIconsRegular.personSimpleRun,
+        MissionCategory.mente => PhosphorIconsRegular.flowerLotus,
+        MissionCategory.bolso => PhosphorIconsRegular.piggyBank,
+        MissionCategory.habito => PhosphorIconsRegular.cigaretteSlash,
       };
 }
 
@@ -61,18 +62,18 @@ extension SpendReasonInfo on SpendReason {
       };
 
   IconData get icon => switch (this) {
-        SpendReason.mercado => Icons.shopping_basket_outlined,
-        SpendReason.contas => Icons.receipt_long_outlined,
-        SpendReason.saude => Icons.medical_services_outlined,
-        SpendReason.transporte => Icons.directions_bus_outlined,
-        SpendReason.educacao => Icons.menu_book_outlined,
-        SpendReason.lazer => Icons.movie_outlined,
-        SpendReason.delivery => Icons.delivery_dining_outlined,
-        SpendReason.cigarro => Icons.smoking_rooms_outlined,
-        SpendReason.apostas => Icons.casino_outlined,
-        SpendReason.bebida => Icons.local_bar_outlined,
-        SpendReason.impulso => Icons.bolt_outlined,
-        SpendReason.outro => Icons.more_horiz_rounded,
+        SpendReason.mercado => PhosphorIconsRegular.basket,
+        SpendReason.contas => PhosphorIconsRegular.receipt,
+        SpendReason.saude => PhosphorIconsRegular.firstAidKit,
+        SpendReason.transporte => PhosphorIconsRegular.bus,
+        SpendReason.educacao => PhosphorIconsRegular.book,
+        SpendReason.lazer => PhosphorIconsRegular.popcorn,
+        SpendReason.delivery => PhosphorIconsRegular.moped,
+        SpendReason.cigarro => PhosphorIconsRegular.cigarette,
+        SpendReason.apostas => PhosphorIconsRegular.diceFive,
+        SpendReason.bebida => PhosphorIconsRegular.martini,
+        SpendReason.impulso => PhosphorIconsRegular.lightning,
+        SpendReason.outro => PhosphorIconsRegular.dotsThree,
       };
 
   /// Gastos que costumam pesar no bolso ou na saúde: mostram a pausa de segunda chance.
@@ -118,11 +119,11 @@ extension VerificationSourceInfo on VerificationSource {
       };
 
   IconData get icon => switch (this) {
-        VerificationSource.appleSaude => Icons.favorite_outline_rounded,
-        VerificationSource.healthConnect => Icons.monitor_heart_outlined,
-        VerificationSource.strava => Icons.route_outlined,
-        VerificationSource.incentiva => Icons.account_balance_outlined,
-        VerificationSource.checkin => Icons.edit_note_rounded,
+        VerificationSource.appleSaude => PhosphorIconsRegular.heart,
+        VerificationSource.healthConnect => PhosphorIconsRegular.heartbeat,
+        VerificationSource.strava => PhosphorIconsRegular.path,
+        VerificationSource.incentiva => PhosphorIconsRegular.bank,
+        VerificationSource.checkin => PhosphorIconsRegular.notePencil,
       };
 }
 
@@ -237,15 +238,15 @@ class Transaction {
   final SpendReason? reason;
 
   IconData get icon => switch (kind) {
-        TxKind.pixIn => Icons.south_west_rounded,
-        TxKind.pixOut => Icons.north_east_rounded,
-        TxKind.card => Icons.credit_card_rounded,
-        TxKind.missionLock => Icons.lock_outline_rounded,
-        TxKind.missionRelease => Icons.eco_outlined,
-        TxKind.missionWithdraw => Icons.eco_outlined,
-        TxKind.missionRefund => Icons.lock_open_rounded,
-        TxKind.invest => Icons.trending_up_rounded,
-        TxKind.redeem => Icons.south_west_rounded,
+        TxKind.pixIn => PhosphorIconsRegular.arrowDownLeft,
+        TxKind.pixOut => PhosphorIconsRegular.arrowUpRight,
+        TxKind.card => PhosphorIconsRegular.creditCard,
+        TxKind.missionLock => PhosphorIconsRegular.lockSimple,
+        TxKind.missionRelease => PhosphorIconsRegular.plant,
+        TxKind.missionWithdraw => PhosphorIconsRegular.plant,
+        TxKind.missionRefund => PhosphorIconsRegular.lockSimpleOpen,
+        TxKind.invest => PhosphorIconsRegular.trendUp,
+        TxKind.redeem => PhosphorIconsRegular.arrowDownLeft,
       };
 }
 
@@ -268,11 +269,11 @@ enum InvestKind { reserva, tesouroSelic, cdb, tesouroIpca, cofrinho }
 
 extension InvestKindInfo on InvestKind {
   IconData get icon => switch (this) {
-        InvestKind.reserva => Icons.shield_outlined,
-        InvestKind.tesouroSelic => Icons.account_balance_outlined,
-        InvestKind.cdb => Icons.savings_outlined,
-        InvestKind.tesouroIpca => Icons.trending_up_rounded,
-        InvestKind.cofrinho => Icons.flag_outlined,
+        InvestKind.reserva => PhosphorIconsRegular.shield,
+        InvestKind.tesouroSelic => PhosphorIconsRegular.bank,
+        InvestKind.cdb => PhosphorIconsRegular.piggyBank,
+        InvestKind.tesouroIpca => PhosphorIconsRegular.trendUp,
+        InvestKind.cofrinho => PhosphorIconsRegular.flag,
       };
 }
 
@@ -346,10 +347,10 @@ extension HabitKindInfo on HabitKind {
       };
 
   IconData get icon => switch (this) {
-        HabitKind.cigarro => Icons.smoke_free_rounded,
-        HabitKind.apostas => Icons.block_rounded,
-        HabitKind.bebida => Icons.no_drinks_outlined,
-        HabitKind.delivery => Icons.no_food_outlined,
+        HabitKind.cigarro => PhosphorIconsRegular.cigaretteSlash,
+        HabitKind.apostas => PhosphorIconsRegular.prohibit,
+        HabitKind.bebida => PhosphorIconsRegular.wine,
+        HabitKind.delivery => PhosphorIconsRegular.hamburger,
       };
 
   /// Onde buscar ajuda gratuita no Brasil.

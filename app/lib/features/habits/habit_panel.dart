@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -86,7 +87,7 @@ class HabitPanel extends StatelessWidget {
                     foregroundColor: C.on(C.erro),
                     minimumSize: const Size.fromHeight(54),
                   ),
-                  icon: const Icon(Icons.sos_rounded),
+                  icon: const Icon(PhosphorIconsRegular.lifebuoy),
                   label: const Text('A vontade apertou'),
                 ),
               ),
@@ -95,7 +96,7 @@ class HabitPanel extends StatelessWidget {
                 child: OutlinedButton.icon(
                   onPressed: () => confirmSlip(context, m),
                   style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                  icon: const Icon(Icons.refresh_rounded),
+                  icon: const Icon(PhosphorIconsRegular.arrowCounterClockwise),
                   label: const Text('Tive uma recaída'),
                 ),
               ),
@@ -116,7 +117,7 @@ class HabitPanel extends StatelessWidget {
           ),
         ],
         const SizedBox(height: Space.m),
-        SupportNote(habit.helpLine, icon: Icons.support_rounded, color: C.cofreSoft),
+        SupportNote(habit.helpLine, icon: PhosphorIconsRegular.handHeart, color: C.cofreSoft),
       ],
     );
   }
@@ -221,7 +222,7 @@ class _TimelineRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(
-            done ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+            done ? PhosphorIconsRegular.checkCircle : PhosphorIconsRegular.circle,
             color: done ? C.mata : C.ink3,
             size: 22,
           ),

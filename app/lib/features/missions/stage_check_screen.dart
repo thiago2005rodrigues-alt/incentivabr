@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -77,37 +78,37 @@ class _StageCheckScreenState extends State<StageCheckScreen> {
       return (
         '5,2 km em 31 min',
         [
-          (Icons.straighten_rounded, 'Distância', '5,21 km'),
-          (Icons.timer_outlined, 'Duração', '31 min 04 s'),
-          (Icons.speed_rounded, 'Ritmo médio', '5\'58" por km'),
-          (Icons.watch_outlined, 'Registrado por', 'Apple Watch (GPS)'),
+          (PhosphorIconsRegular.ruler, 'Distância', '5,21 km'),
+          (PhosphorIconsRegular.timer, 'Duração', '31 min 04 s'),
+          (PhosphorIconsRegular.gauge, 'Ritmo médio', '5\'58" por km'),
+          (PhosphorIconsRegular.watch, 'Registrado por', 'Apple Watch (GPS)'),
         ]
       );
     case MissionCategory.mente:
       return (
         '11 min · Respiração',
         [
-          (Icons.self_improvement_rounded, 'Mindfulness', '11 min'),
-          (Icons.schedule_rounded, 'Horário', 'Hoje, 06:40'),
-          (Icons.phone_iphone_rounded, 'Registrado por', 'App de meditação'),
+          (PhosphorIconsRegular.flowerLotus, 'Mindfulness', '11 min'),
+          (PhosphorIconsRegular.clock, 'Horário', 'Hoje, 06:40'),
+          (PhosphorIconsRegular.deviceMobile, 'Registrado por', 'App de meditação'),
         ]
       );
     case MissionCategory.habito:
       return (
         'Check-in: ${m.goal.toLowerCase()}',
         [
-          (Icons.smoke_free_rounded, 'Check-in de hoje', 'Você confirmou a meta'),
-          (Icons.savings_outlined, 'Você deixou de gastar', 'cerca de R\$ 12'),
-          (Icons.edit_note_rounded, 'Registrado por', m.source.label),
+          (PhosphorIconsRegular.cigaretteSlash, 'Check-in de hoje', 'Você confirmou a meta'),
+          (PhosphorIconsRegular.piggyBank, 'Você deixou de gastar', 'cerca de R\$ 12'),
+          (PhosphorIconsRegular.notePencil, 'Registrado por', m.source.label),
         ]
       );
     case MissionCategory.bolso:
       return (
         'Semana sem delivery',
         [
-          (Icons.receipt_long_outlined, 'Compras em delivery', 'Nenhuma em 7 dias'),
-          (Icons.savings_outlined, 'Você deixou de gastar', 'cerca de R\$ 96'),
-          (Icons.account_balance_outlined, 'Verificado por', 'Sua conta Incentiva'),
+          (PhosphorIconsRegular.receipt, 'Compras em delivery', 'Nenhuma em 7 dias'),
+          (PhosphorIconsRegular.piggyBank, 'Você deixou de gastar', 'cerca de R\$ 96'),
+          (PhosphorIconsRegular.bank, 'Verificado por', 'Sua conta Incentiva'),
         ]
       );
   }
@@ -160,7 +161,7 @@ class _Found extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(Icons.verified_rounded, color: C.mata),
+            Icon(PhosphorIconsRegular.sealCheck, color: C.mata),
             const SizedBox(width: Space.s),
             Expanded(child: Text('Encontramos sua atividade', style: ts(20, weight: FontWeight.w800, display: true))),
           ],
@@ -199,7 +200,7 @@ class _Found extends StatelessWidget {
           color: C.ipeSoft,
           child: Row(
             children: [
-              Icon(Icons.eco_rounded, color: C.bolso),
+              Icon(PhosphorIconsRegular.plant, color: C.bolso),
               const SizedBox(width: Space.m),
               Expanded(
                 child: Text.rich(TextSpan(
@@ -247,13 +248,13 @@ class _Found extends StatelessWidget {
             const SizedBox(height: Space.m),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.sync_rounded, color: C.mata),
+              leading: Icon(PhosphorIconsRegular.arrowsClockwise, color: C.mata),
               title: Text('Sincronizar de novo'),
               subtitle: Text('Abra o app de corrida e volte aqui'),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.support_agent_rounded, color: C.mata),
+              leading: Icon(PhosphorIconsRegular.headset, color: C.mata),
               title: Text('Pedir revisão de uma pessoa'),
               subtitle: Text('Resposta em até 24 h. Sua sequência fica guardada.'),
             ),
@@ -292,7 +293,7 @@ class _Celebrate extends StatelessWidget {
                 width: 112,
                 height: 112,
                 decoration: BoxDecoration(color: C.ipe, shape: BoxShape.circle),
-                child: Icon(Icons.eco_rounded, size: 56, color: C.ink),
+                child: Icon(PhosphorIconsRegular.plant, size: 56, color: C.ink),
               ),
               const SizedBox(height: Space.xl),
               Semantics(

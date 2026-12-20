@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -35,10 +36,10 @@ class PixScreen extends StatelessWidget {
                   crossAxisSpacing: Space.m,
                   childAspectRatio: 1.6,
                   children: [
-                    _PixAction(icon: Icons.north_east_rounded, label: 'Enviar', onTap: () => push(const PixSendScreen())),
-                    _PixAction(icon: Icons.qr_code_2_rounded, label: 'Receber', onTap: () => push(const PixReceiveScreen())),
-                    _PixAction(icon: Icons.qr_code_scanner_rounded, label: 'Ler QR code', onTap: () => _soon(context)),
-                    _PixAction(icon: Icons.key_rounded, label: 'Minhas chaves', onTap: () => _soon(context)),
+                    _PixAction(icon: PhosphorIconsRegular.arrowUpRight, label: 'Enviar', onTap: () => push(const PixSendScreen())),
+                    _PixAction(icon: PhosphorIconsRegular.qrCode, label: 'Receber', onTap: () => push(const PixReceiveScreen())),
+                    _PixAction(icon: PhosphorIconsRegular.scan, label: 'Ler QR code', onTap: () => _soon(context)),
+                    _PixAction(icon: PhosphorIconsRegular.key, label: 'Minhas chaves', onTap: () => _soon(context)),
                   ],
                 ),
                 const SectionHeader('Contatos frequentes'),
@@ -55,7 +56,7 @@ class PixScreen extends StatelessWidget {
                           ),
                           title: Text(c.name, style: ts(15, weight: FontWeight.w600)),
                           subtitle: Text('${c.key} · ${c.bank}', style: ts(13, color: C.ink3)),
-                          trailing: Icon(Icons.chevron_right_rounded, color: C.ink3),
+                          trailing: Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
                         ),
                     ],
                   ),
@@ -247,7 +248,7 @@ class _PixSendScreenState extends State<PixSendScreen> {
             FilledButton.icon(
               onPressed: () => Navigator.pop(context, true),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-              icon: const Icon(Icons.fingerprint_rounded),
+              icon: const Icon(PhosphorIconsRegular.fingerprint),
               label: const Text('Confirmar com biometria'),
             ),
             const SizedBox(height: Space.s),
@@ -300,7 +301,7 @@ class _Keypad extends StatelessWidget {
                     onTap: () => onTap(k),
                     child: Center(
                       child: k == '⌫'
-                          ? Icon(Icons.backspace_outlined, color: C.ink2)
+                          ? Icon(PhosphorIconsRegular.backspace, color: C.ink2)
                           : Text(k, style: ts(24, weight: FontWeight.w600, display: true)),
                     ),
                   ),
@@ -346,7 +347,7 @@ class PixReceiveScreen extends StatelessWidget {
                   onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Código Pix copiado (exemplo).')),
                   ),
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: const Icon(PhosphorIconsRegular.copy),
                   label: const Text('Copiar código Pix'),
                 ),
                 const SizedBox(height: Space.m),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -142,11 +143,11 @@ class _Shortcuts extends StatelessWidget {
     void push(Widget w) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
     final habit = firstActiveHabit(state);
     final items = [
-      (Icons.add_rounded, 'Nova missão', () => push(const NewMissionFlow())),
-      (Icons.directions_run_rounded, 'Correr', () => push(const RunScreen())),
-      (Icons.directions_walk_rounded, 'Caminhar', () => push(const RunScreen(walk: true))),
+      (PhosphorIconsRegular.plus, 'Nova missão', () => push(const NewMissionFlow())),
+      (PhosphorIconsRegular.personSimpleRun, 'Correr', () => push(const RunScreen())),
+      (PhosphorIconsRegular.personSimpleWalk, 'Caminhar', () => push(const RunScreen(walk: true))),
       (
-        Icons.sos_rounded,
+        PhosphorIconsRegular.lifebuoy,
         'A vontade apertou',
         () => push(habit == null
             ? NewMissionFlow(initialTemplate: state.templateByTitle('Um dia sem cigarro'))
@@ -173,10 +174,10 @@ class _Shortcuts extends StatelessWidget {
                           width: 40,
                           height: 40,
                           decoration: BoxDecoration(
-                            color: icon == Icons.sos_rounded ? C.erro.withValues(alpha: 0.14) : C.mataSoft,
+                            color: icon == PhosphorIconsRegular.lifebuoy ? C.erro.withValues(alpha: 0.14) : C.mataSoft,
                             shape: BoxShape.circle,
                           ),
-                          child: Icon(icon, color: icon == Icons.sos_rounded ? C.erro : C.mata, size: 22),
+                          child: Icon(icon, color: icon == PhosphorIconsRegular.lifebuoy ? C.erro : C.mata, size: 22),
                         ),
                         const SizedBox(height: 6),
                         Text(

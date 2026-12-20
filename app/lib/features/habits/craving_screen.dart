@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -27,10 +28,10 @@ class _CravingScreenState extends State<CravingScreen> with SingleTickerProvider
   int _seconds = 180;
 
   static const _tips = [
-    (Icons.water_drop_outlined, 'Beba um copo de água bem devagar.'),
-    (Icons.directions_walk_rounded, 'Dê uma volta de 5 minutos.'),
-    (Icons.chat_bubble_outline_rounded, 'Mande mensagem para alguém de confiança.'),
-    (Icons.restaurant_rounded, 'Mastigue algo: uma fruta, uma cenoura, um chiclete.'),
+    (PhosphorIconsRegular.drop, 'Beba um copo de água bem devagar.'),
+    (PhosphorIconsRegular.personSimpleWalk, 'Dê uma volta de 5 minutos.'),
+    (PhosphorIconsRegular.chatCircle, 'Mande mensagem para alguém de confiança.'),
+    (PhosphorIconsRegular.forkKnife, 'Mastigue algo: uma fruta, uma cenoura, um chiclete.'),
   ];
 
   @override
@@ -127,7 +128,7 @@ class _CravingScreenState extends State<CravingScreen> with SingleTickerProvider
                   SupportNote(
                     'Você está há ${m.streak} ${m.streak == 1 ? 'dia' : 'dias'} firme e já guardou ${formatBRL(saved)}. '
                     'Isso é seu, e ninguém tira.',
-                    icon: Icons.emoji_events_outlined,
+                    icon: PhosphorIconsRegular.trophy,
                   ),
                 const SectionHeader('Enquanto isso'),
                 AppCard(
@@ -149,7 +150,7 @@ class _CravingScreenState extends State<CravingScreen> with SingleTickerProvider
                 ),
                 if (m.habit != null) ...[
                   const SizedBox(height: Space.m),
-                  SupportNote(m.habit!.helpLine, icon: Icons.support_rounded, color: C.cofreSoft),
+                  SupportNote(m.habit!.helpLine, icon: PhosphorIconsRegular.handHeart, color: C.cofreSoft),
                 ],
                 const SizedBox(height: Space.xl),
                 FilledButton.icon(
@@ -161,7 +162,7 @@ class _CravingScreenState extends State<CravingScreen> with SingleTickerProvider
                     );
                   },
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-                  icon: const Icon(Icons.check_rounded),
+                  icon: const Icon(PhosphorIconsRegular.check),
                   label: const Text('Passou, estou bem'),
                 ),
                 const SizedBox(height: Space.s),

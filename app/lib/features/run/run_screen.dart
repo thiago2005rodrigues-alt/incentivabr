@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart' show Position;
 import 'package:latlong2/latlong.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -40,9 +41,9 @@ extension RunSourceInfo on RunSource {
       };
 
   IconData get icon => switch (this) {
-        RunSource.watch => Icons.watch_outlined,
-        RunSource.phone => Icons.smartphone_rounded,
-        RunSource.wearOs => Icons.watch_rounded,
+        RunSource.watch => PhosphorIconsRegular.watch,
+        RunSource.phone => PhosphorIconsRegular.deviceMobile,
+        RunSource.wearOs => PhosphorIconsRegular.watch,
       };
 
   VerificationSource get verification => switch (this) {
@@ -316,10 +317,10 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                           top: 12,
                           child: _Pill(
                             icon: _locating
-                                ? Icons.gps_not_fixed_rounded
+                                ? PhosphorIconsRegular.crosshairSimple
                                 : _realLocation
-                                    ? Icons.gps_fixed_rounded
-                                    : Icons.location_off_outlined,
+                                    ? PhosphorIconsRegular.crosshair
+                                    : PhosphorIconsRegular.mapPin,
                             text: _locating
                                 ? 'Buscando sua localização…'
                                 : _realLocation
@@ -341,7 +342,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                     color: C.ipeSoft,
                     child: Row(
                       children: [
-                        Icon(Icons.eco_rounded, color: C.bolso),
+                        Icon(PhosphorIconsRegular.plant, color: C.bolso),
                         const SizedBox(width: Space.m),
                         Expanded(
                           child: Text(
@@ -388,12 +389,12 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
               if (_realGps)
                 SupportNote(
                   'GPS de verdade ligado: o mapa, a distância e o ritmo vêm do seu celular. Bora para a rua!',
-                  icon: Icons.gps_fixed_rounded,
+                  icon: PhosphorIconsRegular.crosshair,
                 )
               else
               Row(
                 children: [
-                  Icon(Icons.fast_forward_rounded, size: 18, color: C.ink3),
+                  Icon(PhosphorIconsRegular.fastForward, size: 18, color: C.ink3),
                   const SizedBox(width: 6),
                   Expanded(child: Text('Simulação (relógio em breve)', style: ts(14, color: C.ink2))),
                   SegmentedButton<int>(
@@ -417,7 +418,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                     onPressed: () => Navigator.of(context).pushReplacement(
                       MaterialPageRoute<void>(builder: (_) => StageCheckScreen(missionId: m.id)),
                     ),
-                    icon: const Icon(Icons.download_rounded),
+                    icon: const Icon(PhosphorIconsRegular.downloadSimple),
                     label: const Text('Já correu? Importar do app Saúde'),
                   ),
                 ),
@@ -475,7 +476,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 right: 12,
                 top: 12,
                 child: _Pill(
-                  icon: Icons.favorite_rounded,
+                  icon: PhosphorIconsRegular.heart,
                   text: _track.bpm == null ? '-- bpm' : '${_track.bpm} bpm',
                   color: C.erro,
                 ),
@@ -502,7 +503,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                           ),
                           child: Row(
                             children: [
-                              Icon(Icons.campaign_rounded, color: C.mata),
+                              Icon(PhosphorIconsRegular.megaphone, color: C.mata),
                               const SizedBox(width: Space.s),
                               Expanded(child: Text(_cheer!, style: ts(14.5, weight: FontWeight.w600))),
                             ],
@@ -547,13 +548,13 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       _RoundButton(
-                        icon: _paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                        icon: _paused ? PhosphorIconsRegular.play : PhosphorIconsRegular.pause,
                         label: _paused ? 'Continuar' : 'Pausar',
                         filled: true,
                         onPressed: _togglePause,
                       ),
                       const SizedBox(width: Space.xl),
-                      _RoundButton(icon: Icons.stop_rounded, label: 'Terminar', filled: false, onPressed: _finish),
+                      _RoundButton(icon: PhosphorIconsRegular.stop, label: 'Terminar', filled: false, onPressed: _finish),
                     ],
                   ),
                 ],
@@ -644,7 +645,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 FilledButton.icon(
                   onPressed: _registered ? null : _register,
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                  icon: const Icon(Icons.eco_rounded),
+                  icon: const Icon(PhosphorIconsRegular.plant),
                   label: Text(reached
                       ? 'Registrar etapa e liberar ${state.money(m.nextReleaseCents)}'
                       : 'Registrar mesmo assim'),
@@ -718,7 +719,7 @@ class _SourceTile extends StatelessWidget {
                 ),
               ),
               if (connected)
-                _Pill(icon: Icons.check_circle_rounded, text: connectedLabel, color: C.mata)
+                _Pill(icon: PhosphorIconsRegular.checkCircle, text: connectedLabel, color: C.mata)
               else
                 TextButton(onPressed: onConnect, child: const Text('Conectar')),
             ],
@@ -916,7 +917,7 @@ class _SplitRow extends StatelessWidget {
             width: 56,
             child: Text(formatPace(split.seconds.toDouble()), textAlign: TextAlign.right, style: ts(14, weight: FontWeight.w700, tabular: true)),
           ),
-          SizedBox(width: 22, child: isBest ? Icon(Icons.bolt_rounded, size: 18, color: C.bolso) : null),
+          SizedBox(width: 22, child: isBest ? Icon(PhosphorIconsRegular.lightning, size: 18, color: C.bolso) : null),
         ],
       ),
     );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -63,7 +64,7 @@ class MissionDetailScreen extends StatelessWidget {
                                   : StageCheckScreen(missionId: m.id),
                             ),
                           ),
-                          icon: Icon(m.trackable ? Icons.directions_run_rounded : Icons.check_circle_outline_rounded),
+                          icon: Icon(m.trackable ? PhosphorIconsRegular.personSimpleRun : PhosphorIconsRegular.checkCircle),
                           label: Text(m.trackable ? 'Começar ${m.title.startsWith('Caminhar') ? 'caminhada' : 'corrida'}' : 'Registrar etapa'),
                         ),
                       ),
@@ -99,7 +100,7 @@ class MissionDetailScreen extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                           leading: CircleAvatar(
                             backgroundColor: C.mataSoft,
-                            child: Icon(Icons.check_rounded, color: C.mata),
+                            child: Icon(PhosphorIconsRegular.check, color: C.mata),
                           ),
                           title: Text(h.detail, style: ts(15, weight: FontWeight.w600)),
                           subtitle: Text('${formatDay(h.date)} · via ${m.source.label}', style: ts(13, color: C.ink3)),
@@ -115,7 +116,7 @@ class MissionDetailScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.info_outline_rounded, size: 18, color: C.ink3),
+                    Icon(PhosphorIconsRegular.info, size: 18, color: C.ink3),
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
@@ -467,7 +468,7 @@ class _DoneSummary extends StatelessWidget {
       color: C.mataSoft,
       child: Row(
         children: [
-          Icon(Icons.emoji_events_outlined, color: C.mata, size: 28),
+          Icon(PhosphorIconsRegular.trophy, color: C.mata, size: 28),
           const SizedBox(width: Space.m),
           Expanded(
             child: Text(

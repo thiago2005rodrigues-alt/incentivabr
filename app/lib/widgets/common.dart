@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../data/app_state.dart';
 import '../data/models.dart';
@@ -22,13 +23,27 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color ?? C.surface,
-      borderRadius: BorderRadius.circular(Radii.card),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
+    final plain = color == null || color == C.surface;
+    final dark = C.palette.dark;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(Radii.card),
+        border: plain ? Border.all(color: C.line.withValues(alpha: dark ? 1 : 0.7), width: 1) : null,
+        boxShadow: plain && !dark
+            ? const [
+                BoxShadow(color: Color(0x0F0B2A1F), blurRadius: 18, offset: Offset(0, 6)),
+                BoxShadow(color: Color(0x0A0B2A1F), blurRadius: 3, offset: Offset(0, 1)),
+              ]
+            : null,
+      ),
+      child: Material(
+        color: color ?? C.surface,
+        borderRadius: BorderRadius.circular(Radii.card),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(padding: padding, child: child),
+        ),
       ),
     );
   }
@@ -47,7 +62,7 @@ class SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.xs, Space.xl, 0, Space.s),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: Theme.of(context).textTheme.titleLarge)),
+          Expanded(child: Text(title, style: ts(18, weight: FontWeight.w700, display: true, letterSpacing: -0.2))),
           if (action != null) TextButton(onPressed: onAction, child: Text(action!)),
         ],
       ),
@@ -160,7 +175,7 @@ class MissionCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded, color: C.ink3),
+              Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
             ],
           ),
           const SizedBox(height: Space.l),
@@ -168,7 +183,7 @@ class MissionCard extends StatelessWidget {
           const SizedBox(height: Space.s),
           Row(
             children: [
-              Icon(Icons.eco_outlined, size: 16, color: C.bolso),
+              Icon(PhosphorIconsRegular.plant, size: 16, color: C.bolso),
               const SizedBox(width: 4),
               Text(
                 state.money(m.releasedCents),
@@ -177,7 +192,7 @@ class MissionCard extends StatelessWidget {
               Expanded(
                 child: Text(' liberados', style: tt.bodySmall, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
-              Icon(Icons.lock_outline_rounded, size: 15, color: C.cofre),
+              Icon(PhosphorIconsRegular.lockSimple, size: 15, color: C.cofre),
               const SizedBox(width: 4),
               Text(
                 'de ${state.hideValues ? '••••' : formatBRLShort(m.lockedCents)}',
@@ -355,7 +370,7 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
 /// Mensagem de apoio: ícone, frase curta e acolhedora. Usada em corrida, hábitos,
 /// gastos e investimentos. Nunca culpa; só reconhece o esforço.
 class SupportNote extends StatelessWidget {
-  const SupportNote(this.message, {super.key, this.icon = Icons.favorite_rounded, this.color});
+  const SupportNote(this.message, {super.key, this.icon = PhosphorIconsRegular.heart, this.color});
 
   final String message;
   final IconData icon;
