@@ -144,7 +144,7 @@ class InvestScreen extends StatelessWidget {
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
-                        'Mockup: produtos, taxas e rendimentos são de exemplo. Na versão real eles vêm de uma '
+                        'Versão de demonstração: produtos, taxas e rendimentos são de exemplo. Na versão final eles vêm de uma '
                         'instituição autorizada pelo Banco Central, com a taxa do dia. Rentabilidade passada não '
                         'garante rentabilidade futura, e isto não é recomendação de investimento.',
                         style: ts(12.5, color: C.ink3, height: 1.4),

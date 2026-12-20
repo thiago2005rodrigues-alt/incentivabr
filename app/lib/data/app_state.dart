@@ -314,6 +314,8 @@ class AppState extends ChangeNotifier {
     if (existing.isEmpty) investments.add(pos);
     pos.principalCents += cents;
     if (goal != null && goal.trim().isNotEmpty) pos.goal = goal.trim();
+    // O primeiro aporte do mês mantém (ou começa) a sequência de meses investindo.
+    if (investedThisMonthCents == 0) investStreakMonths += 1;
     investedThisMonthCents += cents;
     transactions.insert(
       0,

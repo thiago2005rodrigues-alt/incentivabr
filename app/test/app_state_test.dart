@@ -21,6 +21,10 @@ void main() {
       final s = AppState();
       expect(s.invest('reserva', 10000), isTrue);
       expect(s.balanceCents, 40000);
+      expect(s.investStreakMonths, 1);
+      expect(s.invest('reserva', 1000), isTrue);
+      expect(s.investStreakMonths, 1);
+      expect(s.redeem('reserva', 1000), isTrue);
       final m = s.createMission(
         template: AppState.templates.first,
         lockedCents: 20000,
