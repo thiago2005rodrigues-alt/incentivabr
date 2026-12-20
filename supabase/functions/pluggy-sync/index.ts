@@ -127,7 +127,7 @@ Deno.serve(async (req) => {
           card_brand: a.creditData?.brand ?? null,
           card_level: a.creditData?.level ?? null,
           available_limit_cents: a.creditData?.availableCreditLimit != null ? cents(a.creditData.availableCreditLimit) : null,
-          bill_due_date: a.creditData?.balanceDueDate ? day(a.creditData.balanceDueDate) : null,
+          bill_due_date: a.creditData?.balanceDueDate && day(a.creditData.balanceDueDate) >= today ? day(a.creditData.balanceDueDate) : null,
           bill_close_date: a.creditData?.balanceCloseDate ? day(a.creditData.balanceCloseDate) : null,
           currency: a.currencyCode ?? "BRL",
           updated_at: new Date().toISOString(),
@@ -159,8 +159,9 @@ Deno.serve(async (req) => {
         }
         nTx += rows.length;
 
-        if (isCredit && a.creditData?.balanceDueDate && Math.abs(cents(a.balance)) > 0) {
+        if (isCredit && a.creditData?.balanceDueDate && day(a.creditData.balanceDueDate) >= today && Math.abs(cents(a.balance)) > 0) {
           // Fatura em aberto (ainda não fechada): entra nos avisos com o vencimento do cartão.
+          // Só com vencimento futuro: alguns bancos mandam a data da fatura passada.
           await admin.from("bank_bills").upsert({
             id: `${a.id}-atual`,
             user_id: user.id,

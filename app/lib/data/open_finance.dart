@@ -291,3 +291,68 @@ class LinkedBank {
 
   int get loanDebtCents => loans.fold(0, (s, l) => s + l.outstandingCents);
 }
+
+/// Categorias do Open Finance (vêm em inglês da Pluggy) em português.
+abstract final class Categories {
+  static const _pt = <String, String>{
+    'same person transfer': 'Entre suas contas',
+    'transfers': 'Transferências',
+    'transfer - pix': 'Pix',
+    'transfer - ted': 'TED',
+    'credit card payment': 'Pagamento do cartão',
+    'digital services': 'Serviços digitais',
+    'tax on financial operations': 'IOF e impostos',
+    'non-recurring income': 'Entradas avulsas',
+    'groceries': 'Mercado',
+    'taxi and ride-hailing': 'Transporte por app',
+    'late payment and overdraft costs': 'Juros e multas',
+    'interests charged': 'Juros',
+    'food and drinks': 'Comida e bebida',
+    'eating out': 'Restaurantes',
+    'food delivery': 'Delivery',
+    'cashback': 'Estornos e cashback',
+    'shopping': 'Compras',
+    'parking': 'Estacionamento',
+    'gas stations': 'Combustível',
+    'automotive': 'Veículo',
+    'university': 'Educação',
+    'education': 'Educação',
+    'electronics': 'Eletrônicos',
+    'salary': 'Salário',
+    'income': 'Entradas',
+    'investments': 'Investimentos',
+    'health': 'Saúde',
+    'pharmacy': 'Farmácia',
+    'leisure': 'Lazer',
+    'streaming': 'Streaming',
+    'housing': 'Moradia',
+    'rent': 'Aluguel',
+    'utilities': 'Contas da casa',
+    'telecommunications': 'Telefone e internet',
+    'insurance': 'Seguros',
+    'travel': 'Viagem',
+    'gambling': 'Apostas',
+  };
+
+  static String pt(String? raw) {
+    if (raw == null || raw.isEmpty) return 'Outros';
+    return _pt[raw.toLowerCase()] ?? raw;
+  }
+
+  /// "Pix enviado|POSTO LINHA VERDE LTDA" -> "Pix enviado · Posto Linha Verde Ltda".
+  static String description(String raw) {
+    final parts = raw.split('|').map((p) => p.trim()).where((p) => p.isNotEmpty).toList();
+    String fix(String p) {
+      final letters = p.replaceAll(RegExp(r'[^A-Za-zÀ-ÿ]'), '');
+      if (letters.length < 4 || letters != letters.toUpperCase()) return p;
+      return p
+          .toLowerCase()
+          .split(RegExp(r'\s+'))
+          .map((w) => w.length <= 2 && w != 'sa' ? w : (w.isEmpty ? w : w[0].toUpperCase() + w.substring(1)))
+          .join(' ')
+          .replaceAll(RegExp(r'\s+\.$'), '');
+    }
+
+    return parts.map(fix).join(' · ');
+  }
+}
