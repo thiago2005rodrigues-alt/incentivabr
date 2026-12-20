@@ -188,3 +188,26 @@ Inclua no canto inferior direito, sem cobrir os rostos, o personagem da imagem d
 Para manter o personagem igual entre imagens, envie também `marca/jagua-cheer.png`
 como referência e peça: *"mantenha exatamente este personagem, as mesmas cores e
 os mesmos detalhes"*.
+
+## Fórmula de vídeo curto (Google Flow)
+
+Usada nos 4 vídeos da campanha de entrada, no Veo 3.1 Lite: 720p, 8 s,
+vertical 9:16, uma variação por vez, 10 créditos cada.
+
+**Estrutura do prompt:**
+1. **Formato:** "Vídeo vertical 9:16 de 8 segundos, comercial de banco digital brasileiro, estética de campanha premium, realista e cinematográfico."
+2. **Gancho (0 a 2 s):** um close com movimento que prende o olho (tênis nas pétalas, respingo na areia, raio de sol nas folhas, mão no ombro).
+3. **Ação (2 a 6 s):** uma só ação clara e emocional, com pessoas reais e diversas.
+4. **Final (6 a 8 s):** gesto de vitória ou calma, com a **câmera parada e espaço livre em cima**, onde o texto entra na edição.
+5. **Figurino, luz, lente e som:** ambiente natural e música leve.
+6. **Restrições:** sem texto, legendas, logotipos, equipamento de filmagem ou celular à vista.
+
+**Lições aprendidas:**
+- Não escreva "steadicam", "gimbal" ou "bastão": o modelo desenha o equipamento
+  no quadro. Descreva o movimento: "a câmera recua devagar na frente deles".
+- Verde e amarelo juntos viram uniforme da seleção. Peça "roupas lisas em branco,
+  cinza-claro e verde-escuro, sem listras, números ou logotipos".
+- O texto entra depois, na edição (CapCut ou o próprio app): IA de vídeo ainda
+  erra letras.
+- Gere um vídeo, confira três quadros (começo, meio e fim) e só então gere os
+  outros com as correções.
