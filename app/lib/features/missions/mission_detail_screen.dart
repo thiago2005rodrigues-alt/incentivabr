@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -6,6 +7,8 @@ import '../../domain/money.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../habits/habit_panel.dart';
+import '../run/run_screen.dart';
 import 'continuity_sheet.dart';
 import 'stage_check_screen.dart';
 
@@ -55,10 +58,14 @@ class MissionDetailScreen extends StatelessWidget {
                         flex: 2,
                         child: FilledButton.icon(
                           onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => StageCheckScreen(missionId: m.id)),
+                            MaterialPageRoute<void>(
+                              builder: (_) => m.trackable
+                                  ? RunScreen(missionId: m.id, walk: m.title.startsWith('Caminhar'))
+                                  : StageCheckScreen(missionId: m.id),
+                            ),
                           ),
-                          icon: const Icon(Icons.check_circle_outline_rounded),
-                          label: const Text('Registrar etapa'),
+                          icon: Icon(m.trackable ? PhosphorIconsRegular.personSimpleRun : PhosphorIconsRegular.checkCircle),
+                          label: Text(m.trackable ? 'Começar ${m.title.startsWith('Caminhar') ? 'caminhada' : 'corrida'}' : 'Registrar etapa'),
                         ),
                       ),
                     ],
@@ -74,6 +81,10 @@ class MissionDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (m.habit != null && active) ...[
+                  HabitPanel(mission: m),
+                  const SizedBox(height: Space.l),
+                ],
                 _Header(mission: m),
                 const SizedBox(height: Space.l),
                 _ReleaseChart(mission: m),
@@ -87,9 +98,9 @@ class MissionDetailScreen extends StatelessWidget {
                       for (final h in m.history)
                         ListTile(
                           contentPadding: EdgeInsets.zero,
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: C.mataSoft,
-                            child: Icon(Icons.check_rounded, color: C.mata),
+                            child: Icon(PhosphorIconsRegular.check, color: C.mata),
                           ),
                           title: Text(h.detail, style: ts(15, weight: FontWeight.w600)),
                           subtitle: Text('${formatDay(h.date)} · via ${m.source.label}', style: ts(13, color: C.ink3)),
@@ -105,7 +116,7 @@ class MissionDetailScreen extends StatelessWidget {
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 18, color: C.ink3),
+                    Icon(PhosphorIconsRegular.info, size: 18, color: C.ink3),
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text(
@@ -415,7 +426,7 @@ class _TrailStep extends StatelessWidget {
                   ),
                   child: Text(
                     '$index',
-                    style: ts(12, weight: FontWeight.w700, color: current ? Colors.white : C.ink3),
+                    style: ts(12, weight: FontWeight.w700, color: current ? C.on(color) : C.ink3),
                   ),
                 ),
                 if (!last) Expanded(child: Container(width: 2, color: C.line)),
@@ -457,7 +468,7 @@ class _DoneSummary extends StatelessWidget {
       color: C.mataSoft,
       child: Row(
         children: [
-          const Icon(Icons.emoji_events_outlined, color: C.mata, size: 28),
+          Icon(PhosphorIconsRegular.trophy, color: C.mata, size: 28),
           const SizedBox(width: Space.m),
           Expanded(
             child: Text(

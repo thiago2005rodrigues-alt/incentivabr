@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../domain/money.dart';
 import '../domain/release_curve.dart';
+import '../theme/tokens.dart';
 import 'models.dart';
 
 /// Estado do mockup. Tudo em memória, sem rede.
@@ -13,6 +14,9 @@ class AppState extends ChangeNotifier {
 
   final DateTime now;
 
+  /// Menor valor que dá para travar numa missão (R\$ 20).
+  static const minLockCents = 2000;
+
   final String userName = 'Ana';
   final String userFullName = 'Ana Beatriz Souza';
   final String userCpfMasked = '***.482.716-**';
@@ -20,6 +24,94 @@ class AppState extends ChangeNotifier {
 
   int balanceCents = 124890;
   bool hideValues = false;
+
+  /// Tema escolhido: 'auto' segue o sistema; ou o id de uma [Palette].
+  String themeId = 'auto';
+
+  /// Mostrar a animação de abertura ao entrar. Os testes desligam.
+  bool showIntro = true;
+
+  /// Som da abertura (a pessoa pode silenciar no perfil).
+  bool introSound = true;
+
+  /// Gastos que a pessoa decidiu não fazer depois da pausa. Só conta o que aconteceu.
+  final List<AvoidedSpend> avoided = [];
+
+  /// Posições em investimentos (mockup). Na fase 2 vem do parceiro.
+  final List<Investment> investments = [];
+
+  /// Meses seguidos com pelo menos um aporte.
+  int investStreakMonths = 4;
+
+  /// Meta mensal de aporte que a pessoa definiu.
+  int monthlyInvestGoalCents = 20000;
+
+  /// Quanto já aportou neste mês.
+  int investedThisMonthCents = 15000;
+
+  /// Limite por Pix entre 20h e 6h (regra padrão do Banco Central para pessoa física).
+  static const nightPixLimitCents = 100000;
+
+  /// Teto de segurança por Pix no mockup.
+  static const maxPixCents = 5000000;
+
+  static const products = <InvestProduct>[
+    InvestProduct(
+      id: 'reserva',
+      kind: InvestKind.reserva,
+      name: 'Reserva de emergência',
+      description: 'CDB com liquidez diária. Para imprevistos, sem susto.',
+      liquidity: 'Resgate todo dia',
+      risk: 1,
+      exampleYearlyRate: 0.10,
+      minCents: 100,
+      goodFor: 'Ter de 3 a 6 meses de gastos guardados',
+    ),
+    InvestProduct(
+      id: 'selic',
+      kind: InvestKind.tesouroSelic,
+      name: 'Tesouro Selic',
+      description: 'Título público que acompanha a taxa básica de juros.',
+      liquidity: 'Resgate em 1 dia útil',
+      risk: 1,
+      exampleYearlyRate: 0.10,
+      minCents: 3000,
+      goodFor: 'Objetivos de curto e médio prazo',
+    ),
+    InvestProduct(
+      id: 'cdb',
+      kind: InvestKind.cdb,
+      name: 'CDB 2 anos',
+      description: 'Rende mais por deixar o dinheiro parado até o vencimento.',
+      liquidity: 'No vencimento',
+      risk: 1,
+      exampleYearlyRate: 0.11,
+      minCents: 10000,
+      goodFor: 'Dinheiro que não vai ser usado em 2 anos',
+    ),
+    InvestProduct(
+      id: 'ipca',
+      kind: InvestKind.tesouroIpca,
+      name: 'Tesouro IPCA+',
+      description: 'Protege da inflação. Ideal para a aposentadoria.',
+      liquidity: 'Melhor no vencimento',
+      risk: 2,
+      exampleYearlyRate: 0.115,
+      minCents: 3000,
+      goodFor: 'Futuro de longo prazo',
+    ),
+    InvestProduct(
+      id: 'cofrinho',
+      kind: InvestKind.cofrinho,
+      name: 'Cofrinho com objetivo',
+      description: 'Separe dinheiro para um sonho: viagem, curso, moto.',
+      liquidity: 'Resgate todo dia',
+      risk: 1,
+      exampleYearlyRate: 0.10,
+      minCents: 100,
+      goodFor: 'Sonhos com nome e data',
+    ),
+  ];
   bool healthConsent = true;
   final Map<VerificationSource, bool> connections = {
     VerificationSource.appleSaude: true,
@@ -75,6 +167,46 @@ class AppState extends ChangeNotifier {
       source: VerificationSource.checkin,
     ),
     MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Um dia sem cigarro',
+      goal: 'Passar o dia sem fumar',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+      habit: HabitKind.cigarro,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Fumar menos que ontem',
+      goal: 'Menos cigarros do que no dia anterior',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+      habit: HabitKind.cigarro,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Semana sem gastar com cigarro',
+      goal: 'Nenhum Pix com o motivo Cigarro em 7 dias',
+      unit: 'semana',
+      source: VerificationSource.incentiva,
+      habit: HabitKind.cigarro,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Semana sem apostas',
+      goal: 'Nenhum Pix com o motivo Apostas em 7 dias',
+      unit: 'semana',
+      source: VerificationSource.incentiva,
+      habit: HabitKind.apostas,
+    ),
+    MissionTemplate(
+      category: MissionCategory.habito,
+      title: 'Sem álcool por 7 dias',
+      goal: 'Passar o dia sem beber',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+      habit: HabitKind.bebida,
+    ),
+    MissionTemplate(
       category: MissionCategory.bolso,
       title: 'Guardar R\$ 50 por semana',
       goal: 'Transferir R\$ 50 para a reserva',
@@ -87,6 +219,7 @@ class AppState extends ChangeNotifier {
       goal: 'Nenhuma compra em apps de delivery',
       unit: 'semana',
       source: VerificationSource.incentiva,
+      habit: HabitKind.delivery,
     ),
   ];
 
@@ -108,6 +241,163 @@ class AppState extends ChangeNotifier {
 
   Mission byId(String id) => missions.firstWhere((m) => m.id == id);
 
+  /// Modelo de missão pelo título (usado nas sugestões da pausa do Pix).
+  /// Gasto diário típico com o hábito (para estimar a economia). A pessoa pode mudar.
+  static int defaultHabitCost(HabitKind? h) => switch (h) {
+        HabitKind.cigarro => 1200,
+        HabitKind.apostas => 2000,
+        HabitKind.bebida => 1500,
+        HabitKind.delivery => 3500,
+        null => 0,
+      };
+
+  MissionTemplate? templateByTitle(String title) {
+    for (final t in templates) {
+      if (t.title == title) return t;
+    }
+    return null;
+  }
+
+  void setTheme(String id) {
+    if (id != 'auto' && Palettes.all.every((p) => p.id != id)) return;
+    themeId = id;
+    notifyListeners();
+  }
+
+  void setIntroSound(bool v) {
+    introSound = v;
+    notifyListeners();
+  }
+
+  /// Total que a pessoa segurou depois da pausa.
+  int get avoidedTotalCents => avoided.fold(0, (sum, a) => sum + a.cents);
+
+  /// Registra um gasto que a pessoa decidiu não fazer.
+  void registerAvoided(SpendReason reason, int cents) {
+    if (cents <= 0) return;
+    avoided.insert(0, AvoidedSpend(reason: reason, cents: cents, date: DateTime.now()));
+    notifyListeners();
+  }
+
+  /// Recaída em missão de hábito: a sequência volta para a base e o dinheiro
+  /// continua da pessoa. Sem multa e sem julgamento.
+  bool registerSlip(String missionId) {
+    final m = byId(missionId);
+    if (m.closed || m.finished) return false;
+    m.streak = 0;
+    m.history.insert(
+      0,
+      StageLog(date: DateTime.now(), releasedCents: 0, detail: 'Recaída registrada. Recomeçar vale.'),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  InvestProduct productById(String id) => products.firstWhere((p) => p.id == id);
+
+  int get investedTotalCents => investments.fold(0, (sum, i) => sum + i.totalCents);
+  int get investedYieldCents => investments.fold(0, (sum, i) => sum + i.yieldCents);
+
+  /// Patrimônio: saldo + travado nas missões + liberado + investido.
+  int get netWorthCents => balanceCents + lockedTotalCents + releasedAvailableCents + investedTotalCents;
+
+  /// Aplica [cents] do saldo num produto. Devolve false se não puder.
+  bool invest(String productId, int cents, {String? goal}) {
+    final product = productById(productId);
+    if (cents < product.minCents || cents > balanceCents) return false;
+    balanceCents -= cents;
+    final existing = investments.where((i) => i.product.id == productId).toList();
+    final pos = existing.isEmpty ? (Investment(product: product, goal: goal)..principalCents = 0) : existing.first;
+    if (existing.isEmpty) investments.add(pos);
+    pos.principalCents += cents;
+    if (goal != null && goal.trim().isNotEmpty) pos.goal = goal.trim();
+    investedThisMonthCents += cents;
+    transactions.insert(
+      0,
+      Transaction(
+        title: 'Investimento: ${product.name}',
+        subtitle: 'Do saldo para o investimento',
+        amountCents: -cents,
+        date: DateTime.now(),
+        kind: TxKind.invest,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Resgata [cents] de um produto para o saldo (rendimento sai primeiro).
+  bool redeem(String productId, int cents) {
+    final list = investments.where((i) => i.product.id == productId).toList();
+    if (list.isEmpty || cents <= 0) return false;
+    final pos = list.first;
+    if (cents > pos.totalCents) return false;
+    final fromYield = cents <= pos.yieldCents ? cents : pos.yieldCents;
+    pos.yieldCents -= fromYield;
+    pos.principalCents -= cents - fromYield;
+    if (pos.totalCents == 0) investments.remove(pos);
+    balanceCents += cents;
+    transactions.insert(
+      0,
+      Transaction(
+        title: 'Resgate: ${pos.product.name}',
+        subtitle: 'Do investimento para o saldo',
+        amountCents: cents,
+        date: DateTime.now(),
+        kind: TxKind.redeem,
+      ),
+    );
+    notifyListeners();
+    return true;
+  }
+
+  /// Gastos por motivo nos últimos [days] dias (só saídas com motivo).
+  Map<SpendReason, int> spendByReason({int days = 30}) {
+    final since = now.subtract(Duration(days: days));
+    final out = <SpendReason, int>{};
+    for (final t in transactions) {
+      if (t.reason == null || t.amountCents >= 0 || t.date.isBefore(since)) continue;
+      out[t.reason!] = (out[t.reason!] ?? 0) - t.amountCents;
+    }
+    return out;
+  }
+
+  /// Total de saídas (Pix e cartão) por mês, do mais antigo ao atual.
+  List<(DateTime, int)> monthlyOut({int months = 6}) {
+    final out = <(DateTime, int)>[];
+    for (var i = months - 1; i >= 0; i--) {
+      final start = DateTime(now.year, now.month - i, 1);
+      final end = DateTime(now.year, now.month - i + 1, 1);
+      var sum = 0;
+      for (final t in transactions) {
+        final isOut = t.kind == TxKind.pixOut || t.kind == TxKind.card;
+        if (isOut && !t.date.isBefore(start) && t.date.isBefore(end)) sum -= t.amountCents;
+      }
+      out.add((start, sum));
+    }
+    return out;
+  }
+
+  /// Quanto saiu com hábitos que a pessoa quer largar, nos últimos [days] dias.
+  int habitSpendCents({int days = 30}) {
+    final m = spendByReason(days: days);
+    return [SpendReason.cigarro, SpendReason.apostas, SpendReason.bebida, SpendReason.delivery, SpendReason.impulso]
+        .fold(0, (sum, r) => sum + (m[r] ?? 0));
+  }
+
+  /// Valida um Pix antes de enviar. Devolve a mensagem de erro, ou null se puder.
+  String? pixError(int cents, {DateTime? at}) {
+    final when = at ?? DateTime.now();
+    if (cents <= 0) return 'Digite um valor.';
+    if (cents > balanceCents) return 'Valor maior que o saldo (${formatBRL(balanceCents)}).';
+    if (cents > maxPixCents) return 'Acima do limite por Pix (${formatBRL(maxPixCents)}).';
+    final night = when.hour >= 20 || when.hour < 6;
+    if (night && cents > nightPixLimitCents) {
+      return 'Entre 20h e 6h o limite por Pix é ${formatBRL(nightPixLimitCents)}.';
+    }
+    return null;
+  }
+
   void toggleHideValues() {
     hideValues = !hideValues;
     notifyListeners();
@@ -126,6 +416,7 @@ class AppState extends ChangeNotifier {
   /// Registra uma etapa cumprida e devolve quanto ela liberou.
   int completeStage(String missionId, {required String detail}) {
     final m = byId(missionId);
+    if (m.closed) return 0;
     final value = m.nextReleaseCents;
     if (value <= 0) return 0;
     m.releasedCents += value;
@@ -148,6 +439,7 @@ class AppState extends ChangeNotifier {
   /// Leva o liberado da missão para o saldo. Zera a sequência.
   int withdraw(String missionId) {
     final m = byId(missionId);
+    if (m.closed) return 0;
     final value = m.availableToWithdrawCents;
     if (value <= 0) return 0;
     m.withdrawnCents += value;
@@ -170,6 +462,7 @@ class AppState extends ChangeNotifier {
   /// Encerra a missão e devolve tudo (travado + liberado não resgatado), sem multa.
   int closeMission(String missionId) {
     final m = byId(missionId);
+    if (m.closed) return 0; // encerrar duas vezes nunca devolve duas vezes
     final value = m.stillLockedCents + m.availableToWithdrawCents;
     m.withdrawnCents = m.releasedCents;
     m.closed = true;
@@ -194,7 +487,11 @@ class AppState extends ChangeNotifier {
     required int baseCents,
     required int stepCents,
     required int capCents,
+    int? habitDailyCostCents,
   }) {
+    if (lockedCents < minLockCents || lockedCents > balanceCents) {
+      throw ArgumentError.value(lockedCents, 'lockedCents', 'valor fora do permitido');
+    }
     final m = Mission(
       id: 'm${_nextId++}',
       category: template.category,
@@ -209,6 +506,8 @@ class AppState extends ChangeNotifier {
         capCents: capCents,
       ),
       startedAt: DateTime.now(),
+      habit: template.habit,
+      habitDailyCostCents: habitDailyCostCents ?? defaultHabitCost(template.habit),
     );
     balanceCents -= lockedCents;
     missions.insert(0, m);
@@ -226,17 +525,18 @@ class AppState extends ChangeNotifier {
     return m;
   }
 
-  bool sendPix(PixContact to, int cents) {
-    if (cents <= 0 || cents > balanceCents) return false;
+  bool sendPix(PixContact to, int cents, {SpendReason? reason, DateTime? at}) {
+    if (pixError(cents, at: at) != null || to.key.trim().isEmpty) return false;
     balanceCents -= cents;
     transactions.insert(
       0,
       Transaction(
         title: 'Pix enviado',
-        subtitle: to.name,
+        subtitle: reason == null ? to.name : '${to.name} · ${reason.label}',
         amountCents: -cents,
         date: DateTime.now(),
         kind: TxKind.pixOut,
+        reason: reason,
       ),
     );
     notifyListeners();
@@ -325,7 +625,79 @@ class AppState extends ChangeNotifier {
       closed: true,
     );
 
-    missions.addAll([run, meditate, delivery, sleep]);
+    final smoke = Mission(
+      id: 'm5',
+      category: MissionCategory.habito,
+      title: 'Um dia sem cigarro',
+      goal: 'Passar o dia sem fumar',
+      unit: 'dia',
+      source: VerificationSource.checkin,
+      curve: const ReleaseCurve(lockedCents: 30000, baseCents: 300, stepCents: 100, capCents: 1500),
+      startedAt: daysAgo(6),
+      releasedCents: 3300,
+      streak: 6,
+      habit: HabitKind.cigarro,
+      habitDailyCostCents: 1200,
+      history: [
+        for (var d = 0; d < 6; d++)
+          StageLog(date: daysAgo(d, 22), releasedCents: 800 - d * 100, detail: 'Dia sem fumar confirmado'),
+      ],
+    );
+
+    missions.addAll([run, smoke, meditate, delivery, sleep]);
+
+    investments.addAll([
+      Investment(product: productById('reserva'), principalCents: 180000, yieldCents: 6412, goal: 'Reserva de emergência'),
+      Investment(product: productById('cofrinho'), principalCents: 45000, yieldCents: 1180, goal: 'Viagem para o Nordeste'),
+      Investment(product: productById('ipca'), principalCents: 60000, yieldCents: 3925, goal: 'Meu futuro'),
+    ]);
+
+    // Gastos com motivo nos últimos meses, para os gráficos.
+    const spend = <(int, SpendReason, int, String)>[
+      (3, SpendReason.mercado, 18740, 'Mercado Bom Preço'),
+      (4, SpendReason.cigarro, 1400, 'Tabacaria Central'),
+      (6, SpendReason.delivery, 4290, 'Lanchonete do Zé'),
+      (8, SpendReason.contas, 21500, 'Conta de luz'),
+      (9, SpendReason.transporte, 6000, 'Recarga do cartão'),
+      (11, SpendReason.cigarro, 1400, 'Tabacaria Central'),
+      (13, SpendReason.lazer, 5000, 'Cinema'),
+      (15, SpendReason.apostas, 5000, 'Site de apostas'),
+      (17, SpendReason.mercado, 23410, 'Mercado Bom Preço'),
+      (19, SpendReason.delivery, 3890, 'Pizzaria Forno'),
+      (22, SpendReason.saude, 8990, 'Farmácia'),
+      (24, SpendReason.impulso, 12990, 'Loja de eletrônicos'),
+      (27, SpendReason.bebida, 4500, 'Bar do Centro'),
+      (38, SpendReason.mercado, 26100, 'Mercado Bom Preço'),
+      (41, SpendReason.cigarro, 2800, 'Tabacaria Central'),
+      (45, SpendReason.contas, 20800, 'Conta de luz'),
+      (50, SpendReason.delivery, 8700, 'Lanchonete do Zé'),
+      (55, SpendReason.apostas, 10000, 'Site de apostas'),
+      (70, SpendReason.mercado, 24900, 'Mercado Bom Preço'),
+      (74, SpendReason.cigarro, 4200, 'Tabacaria Central'),
+      (80, SpendReason.contas, 22100, 'Conta de luz'),
+      (86, SpendReason.delivery, 11200, 'Pizzaria Forno'),
+      (101, SpendReason.mercado, 27300, 'Mercado Bom Preço'),
+      (110, SpendReason.apostas, 15000, 'Site de apostas'),
+      (115, SpendReason.cigarro, 4200, 'Tabacaria Central'),
+      (130, SpendReason.mercado, 25800, 'Mercado Bom Preço'),
+      (140, SpendReason.delivery, 12600, 'Lanchonete do Zé'),
+      (150, SpendReason.contas, 23900, 'Conta de luz'),
+    ];
+    for (final (d, reason, cents, who) in spend) {
+      transactions.add(Transaction(
+        title: 'Pix enviado',
+        subtitle: '$who · ${reason.label}',
+        amountCents: -cents,
+        date: daysAgo(d, 12),
+        kind: TxKind.pixOut,
+        reason: reason,
+      ));
+    }
+
+    avoided.addAll([
+      AvoidedSpend(reason: SpendReason.cigarro, cents: 1400, date: daysAgo(2, 21)),
+      AvoidedSpend(reason: SpendReason.delivery, cents: 3800, date: daysAgo(5, 20)),
+    ]);
 
     transactions.addAll([
       Transaction(
@@ -378,7 +750,17 @@ class AppState extends ChangeNotifier {
         kind: TxKind.missionLock,
       ),
     ]);
+    transactions.sort((a, b) => b.date.compareTo(a.date));
   }
+}
+
+/// Um gasto que a pessoa decidiu não fazer depois da pausa.
+class AvoidedSpend {
+  const AvoidedSpend({required this.reason, required this.cents, required this.date});
+
+  final SpendReason reason;
+  final int cents;
+  final DateTime date;
 }
 
 /// Disponibiliza o [AppState] para a árvore de widgets.

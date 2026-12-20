@@ -2,7 +2,7 @@ name: Flutter (analisar, testar, build web)
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
   workflow_dispatch:
 
@@ -31,10 +31,27 @@ jobs:
           rm -f test/widget_test.dart
       - run: flutter --version
       - run: flutter pub get
-      - run: flutter analyze --no-fatal-infos
-      - run: flutter test
-      - run: flutter build web --release --base-href /${{ github.event.repository.name }}/
-      - uses: actions/upload-artifact@v4
-        with:
-          name: web-build
-          path: app/build/web
+      # Os erros também viram uma anotação do GitHub, legível pela API pública.
+      - name: Analisar
+        run: |
+          set +e
+          flutter analyze --no-fatal-infos > ../analyze.txt 2>&1
+          code=$?
+          cat ../analyze.txt
+          if [ $code -ne 0 ]; then
+            msg=$(grep -E '^\s*(error|warning) ' ../analyze.txt | head -60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=analyze::${msg}"
+          fi
+          exit $code
+      - name: Testar
+        run: |
+          set +e
+          flutter test > ../test.txt 2>&1
+          code=$?
+          cat ../test.txt
+          if [ $code -ne 0 ]; then
+            msg=$(grep -vE '^[0-9]{2}:[0-9]{2} \+[0-9]+|✅|^::' ../test.txt | grep -vE '^\s*$' | head -160 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=test::${msg}"
+          fi
+          exit $code
+      - run: flutter build web --release --no-web-resources-cdn

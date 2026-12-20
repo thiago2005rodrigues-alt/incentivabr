@@ -16,4 +16,5 @@ cd app
 flutter create . --platforms=web --project-name incentiva_br --org br.com.incentivabr
 rm -f test/widget_test.dart
 flutter pub get
-flutter build web --release
+# O motor gráfico (CanvasKit) vai junto com o site: não depende do CDN do Google e passa na CSP.
+flutter build web --release --no-web-resources-cdn

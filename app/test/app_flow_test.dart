@@ -9,13 +9,13 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final state = AppState();
+    final state = AppState()..showIntro = false;
     final before = state.balanceCents;
     await tester.pumpWidget(IncentivaApp(state: state));
 
     await tester.tap(find.text('Abrir minha conta grátis'));
     await tester.pumpAndSettle();
-    expect(find.text('Oi, Ana'), findsOneWidget);
+    expect(find.text('Olá, Ana'), findsOneWidget);
 
     await tester.tap(find.text('Missões').hitTestable().first);
     await tester.pumpAndSettle();
@@ -24,12 +24,16 @@ void main() {
 
     await tester.tap(find.text('Resgatar R\$ 21'));
     await tester.pumpAndSettle();
-    expect(find.text('Resgatar R\$ 21,00 agora?'), findsOneWidget);
+    expect(find.text('Deixar rendendo ou resgatar?'), findsOneWidget);
     expect(find.text('Continuar a missão'), findsOneWidget);
+    expect(find.text('Deixar rendendo'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Resgatar R\$ 21,00'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resgatar R\$ 21,00'));
     await tester.pumpAndSettle();
     expect(state.balanceCents, before + 2100);
     expect(state.byId('m1').streak, 0);
   });
 }
+

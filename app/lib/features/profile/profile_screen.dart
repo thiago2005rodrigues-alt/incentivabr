@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
-import '../../domain/money.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../intro/intro_screen.dart';
+import '../menu/theme_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -43,22 +45,6 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                const SizedBox(height: Space.m),
-                AppCard(
-                  color: C.mataSoft,
-                  child: Row(
-                    children: [
-                      const Icon(Icons.favorite_rounded, color: C.mata),
-                      const SizedBox(width: Space.m),
-                      Expanded(
-                        child: Text(
-                          'Você já liberou ${formatBRL(state.releasedAllTimeCents)} cuidando do corpo, da mente e do bolso.',
-                          style: ts(15, weight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
                 const SectionHeader('Fontes de verificação'),
                 AppCard(
                   padding: const EdgeInsets.symmetric(vertical: Space.xs),
@@ -86,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
                       SwitchListTile(
                         value: state.healthConsent,
                         onChanged: state.setHealthConsent,
-                        secondary: const Icon(Icons.health_and_safety_outlined, color: C.ink2),
+                        secondary: Icon(PhosphorIconsRegular.firstAid, color: C.ink2),
                         title: Text('Usar dados de saúde nas missões', style: ts(15, weight: FontWeight.w600)),
                         subtitle: Text(
                           'Guardamos só "meta cumprida em tal dia". Revogar não trava seu dinheiro.',
@@ -94,10 +80,42 @@ class ProfileScreen extends StatelessWidget {
                         ),
                       ),
                       ListTile(
-                        leading: const Icon(Icons.download_outlined, color: C.ink2),
+                        leading: Icon(PhosphorIconsRegular.downloadSimple, color: C.ink2),
                         title: Text('Baixar meus dados', style: ts(15, weight: FontWeight.w600)),
-                        trailing: const Icon(Icons.chevron_right_rounded, color: C.ink3),
+                        trailing: Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
                         onTap: () {},
+                      ),
+                    ],
+                  ),
+                ),
+                const SectionHeader('Aparência'),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: Space.xs),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: Icon(PhosphorIconsRegular.palette, color: C.ink2),
+                        title: Text('Tema', style: ts(15, weight: FontWeight.w600)),
+                        subtitle: Text(
+                          state.themeId == 'auto' ? 'Automático' : Palettes.byId(state.themeId).name,
+                          style: ts(13, color: C.ink3),
+                        ),
+                        trailing: Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
+                        onTap: () => showThemeSheet(context),
+                      ),
+                      SwitchListTile(
+                        value: state.introSound,
+                        onChanged: state.setIntroSound,
+                        secondary: Icon(PhosphorIconsRegular.musicNote, color: C.ink2),
+                        title: Text('Som da abertura', style: ts(15, weight: FontWeight.w600)),
+                      ),
+                      ListTile(
+                        leading: Icon(PhosphorIconsRegular.filmSlate, color: C.ink2),
+                        title: Text('Ver a abertura de novo', style: ts(15, weight: FontWeight.w600)),
+                        trailing: Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const IntroScreen(replay: true)),
+                        ),
                       ),
                     ],
                   ),
@@ -107,10 +125,10 @@ class ProfileScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: Space.xs),
                   child: Column(
                     children: const [
-                      _Item(icon: Icons.fingerprint_rounded, label: 'Segurança e biometria'),
-                      _Item(icon: Icons.notifications_none_rounded, label: 'Lembretes das missões'),
-                      _Item(icon: Icons.help_outline_rounded, label: 'Ajuda'),
-                      _Item(icon: Icons.description_outlined, label: 'Termos e regras das missões'),
+                      _Item(icon: PhosphorIconsRegular.fingerprint, label: 'Segurança e biometria'),
+                      _Item(icon: PhosphorIconsRegular.bell, label: 'Lembretes das missões'),
+                      _Item(icon: PhosphorIconsRegular.question, label: 'Ajuda'),
+                      _Item(icon: PhosphorIconsRegular.fileText, label: 'Termos e regras das missões'),
                     ],
                   ),
                 ),
@@ -120,7 +138,7 @@ class ProfileScreen extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.account_balance_outlined, color: C.cofre),
+                      Icon(PhosphorIconsRegular.bank, color: C.cofre),
                       const SizedBox(width: Space.m),
                       Expanded(
                         child: Text(
@@ -132,7 +150,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Center(child: Text('Incentiva BR · mockup v0.1', style: ts(13, color: C.ink3))),
+                Center(child: Text('Incentiva BR · mockup v0.2', style: ts(13, color: C.ink3))),
               ],
             ),
           ),
@@ -153,7 +171,7 @@ class _Item extends StatelessWidget {
     return ListTile(
       leading: Icon(icon, color: C.ink2),
       title: Text(label, style: ts(15, weight: FontWeight.w600)),
-      trailing: const Icon(Icons.chevron_right_rounded, color: C.ink3),
+      trailing: Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
       onTap: () {},
     );
   }

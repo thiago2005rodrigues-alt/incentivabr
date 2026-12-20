@@ -1,12 +1,14 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../../domain/money.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import 'spend_reason.dart';
 
 class PixScreen extends StatelessWidget {
   const PixScreen({super.key});
@@ -34,10 +36,10 @@ class PixScreen extends StatelessWidget {
                   crossAxisSpacing: Space.m,
                   childAspectRatio: 1.6,
                   children: [
-                    _PixAction(icon: Icons.north_east_rounded, label: 'Enviar', onTap: () => push(const PixSendScreen())),
-                    _PixAction(icon: Icons.qr_code_2_rounded, label: 'Receber', onTap: () => push(const PixReceiveScreen())),
-                    _PixAction(icon: Icons.qr_code_scanner_rounded, label: 'Ler QR code', onTap: () => _soon(context)),
-                    _PixAction(icon: Icons.key_rounded, label: 'Minhas chaves', onTap: () => _soon(context)),
+                    _PixAction(icon: PhosphorIconsRegular.arrowUpRight, label: 'Enviar', onTap: () => push(const PixSendScreen())),
+                    _PixAction(icon: PhosphorIconsRegular.qrCode, label: 'Receber', onTap: () => push(const PixReceiveScreen())),
+                    _PixAction(icon: PhosphorIconsRegular.scan, label: 'Ler QR code', onTap: () => _soon(context)),
+                    _PixAction(icon: PhosphorIconsRegular.key, label: 'Minhas chaves', onTap: () => _soon(context)),
                   ],
                 ),
                 const SectionHeader('Contatos frequentes'),
@@ -54,7 +56,7 @@ class PixScreen extends StatelessWidget {
                           ),
                           title: Text(c.name, style: ts(15, weight: FontWeight.w600)),
                           subtitle: Text('${c.key} · ${c.bank}', style: ts(13, color: C.ink3)),
-                          trailing: const Icon(Icons.chevron_right_rounded, color: C.ink3),
+                          trailing: Icon(PhosphorIconsRegular.caretRight, color: C.ink3),
                         ),
                     ],
                   ),
@@ -110,6 +112,9 @@ class _PixSendScreenState extends State<PixSendScreen> {
   late PixContact? _to = widget.contact;
   String _digits = '';
 
+  /// Evita envio duplicado com toque duplo.
+  bool _busy = false;
+
   int get _cents => _digits.isEmpty ? 0 : int.parse(_digits);
 
   void _tap(String k) {
@@ -125,7 +130,8 @@ class _PixSendScreenState extends State<PixSendScreen> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final over = _cents > state.balanceCents;
+    final error = _cents == 0 ? null : state.pixError(_cents);
+    final over = error != null;
     return Scaffold(
       appBar: AppBar(title: const Text('Enviar Pix')),
       body: SafeArea(
@@ -176,7 +182,7 @@ class _PixSendScreenState extends State<PixSendScreen> {
                 ),
                 Center(
                   child: Text(
-                    over ? 'Valor maior que o saldo (${formatBRL(state.balanceCents)})' : 'Saldo: ${state.money(state.balanceCents)}',
+                    error ?? 'Saldo: ${state.money(state.balanceCents)}',
                     style: ts(14, color: over ? C.erro : C.ink3),
                   ),
                 ),
@@ -184,7 +190,7 @@ class _PixSendScreenState extends State<PixSendScreen> {
                 _Keypad(onTap: _tap),
                 const SizedBox(height: Space.m),
                 FilledButton(
-                  onPressed: _to == null || _cents == 0 || over ? null : () => _confirm(state),
+                  onPressed: _to == null || _cents == 0 || over || _busy ? null : () => _confirm(state),
                   style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                   child: const Text('Revisar e enviar'),
                 ),
@@ -198,6 +204,27 @@ class _PixSendScreenState extends State<PixSendScreen> {
 
   Future<void> _confirm(AppState state) async {
     final to = _to!;
+    final cents = _cents;
+    final reason = await showReasonSheet(context, cents: cents, to: to.name);
+    if (reason == null || !mounted) return;
+    if (reason.needsSecondChance) {
+      final result = await Navigator.of(context).push<SecondChanceResult>(
+        MaterialPageRoute(builder: (_) => SecondChanceScreen(reason: reason, cents: cents, to: to.name)),
+      );
+      if (!mounted) return;
+      if (result == null) return;
+      if (result != SecondChanceResult.send) {
+        final messenger = ScaffoldMessenger.of(context);
+        Navigator.of(context).pop();
+        messenger.showSnackBar(SnackBar(
+          content: Text(result == SecondChanceResult.saved
+              ? 'Boa! ${formatBRL(cents)} foram para o cofrinho. Seu eu do futuro agradece.'
+              : 'Você segurou ${formatBRL(cents)}. Isso é força de vontade!'),
+        ));
+        return;
+      }
+    }
+    if (!mounted) return;
     final ok = await showModalBottomSheet<bool>(
       context: context,
       builder: (context) => Padding(
@@ -209,11 +236,19 @@ class _PixSendScreenState extends State<PixSendScreen> {
             Text('Enviar ${formatBRL(_cents)} para ${to.name}?', style: ts(22, weight: FontWeight.w800, display: true)),
             const SizedBox(height: Space.s),
             Text('Chave ${to.key} · ${to.bank}', style: ts(15, color: C.ink2)),
+            const SizedBox(height: Space.s),
+            Row(
+              children: [
+                Icon(reason.icon, size: 18, color: C.ink3),
+                const SizedBox(width: 6),
+                Text('Motivo: ${reason.label}', style: ts(14, color: C.ink3)),
+              ],
+            ),
             const SizedBox(height: Space.xl),
             FilledButton.icon(
               onPressed: () => Navigator.pop(context, true),
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
-              icon: const Icon(Icons.fingerprint_rounded),
+              icon: const Icon(PhosphorIconsRegular.fingerprint),
               label: const Text('Confirmar com biometria'),
             ),
             const SizedBox(height: Space.s),
@@ -226,12 +261,17 @@ class _PixSendScreenState extends State<PixSendScreen> {
         ),
       ),
     );
-    if (ok != true || !mounted) return;
-    final value = _cents;
-    state.sendPix(to, value);
+    if (ok != true || !mounted || _busy) return;
+    setState(() => _busy = true);
+    final sent = state.sendPix(to, cents, reason: reason);
     final messenger = ScaffoldMessenger.of(context);
+    if (!sent) {
+      setState(() => _busy = false);
+      messenger.showSnackBar(SnackBar(content: Text(state.pixError(cents) ?? 'Não foi possível enviar agora.')));
+      return;
+    }
     Navigator.of(context).pop();
-    messenger.showSnackBar(SnackBar(content: Text('Pix de ${formatBRL(value)} enviado para ${to.name}.')));
+    messenger.showSnackBar(SnackBar(content: Text('Pix de ${formatBRL(cents)} enviado para ${to.name}.')));
   }
 }
 
@@ -261,7 +301,7 @@ class _Keypad extends StatelessWidget {
                     onTap: () => onTap(k),
                     child: Center(
                       child: k == '⌫'
-                          ? const Icon(Icons.backspace_outlined, color: C.ink2)
+                          ? Icon(PhosphorIconsRegular.backspace, color: C.ink2)
                           : Text(k, style: ts(24, weight: FontWeight.w600, display: true)),
                     ),
                   ),
@@ -307,7 +347,7 @@ class PixReceiveScreen extends StatelessWidget {
                   onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(content: Text('Código Pix copiado (exemplo).')),
                   ),
-                  icon: const Icon(Icons.copy_rounded),
+                  icon: const Icon(PhosphorIconsRegular.copy),
                   label: const Text('Copiar código Pix'),
                 ),
                 const SizedBox(height: Space.m),

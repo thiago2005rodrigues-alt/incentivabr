@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
@@ -49,15 +50,18 @@ ReleaseCurve curveFor(int lockedCents, Pace pace) {
 }
 
 class NewMissionFlow extends StatefulWidget {
-  const NewMissionFlow({super.key});
+  const NewMissionFlow({super.key, this.initialTemplate});
+
+  /// Missão já escolhida (ex.: sugerida na segunda chance do Pix). Começa no passo 2.
+  final MissionTemplate? initialTemplate;
 
   @override
   State<NewMissionFlow> createState() => _NewMissionFlowState();
 }
 
 class _NewMissionFlowState extends State<NewMissionFlow> {
-  int _step = 0;
-  MissionTemplate? _template;
+  late int _step = widget.initialTemplate == null ? 0 : 1;
+  late MissionTemplate? _template = widget.initialTemplate;
   int _lockedCents = 50000;
   Pace _pace = Pace.equilibrado;
   bool _consent = false;
@@ -104,7 +108,7 @@ class _NewMissionFlowState extends State<NewMissionFlow> {
       appBar: AppBar(
         leading: IconButton(
           tooltip: _step == 0 ? 'Fechar' : 'Voltar',
-          icon: Icon(_step == 0 ? Icons.close_rounded : Icons.arrow_back_rounded),
+          icon: Icon(_step == 0 ? PhosphorIconsRegular.x : PhosphorIconsRegular.arrowLeft),
           onPressed: () => _step == 0 ? Navigator.of(context).pop() : setState(() => _step--),
         ),
         title: Text('Nova missão · ${_step + 1} de 4'),
@@ -350,7 +354,7 @@ class _NewMissionFlowState extends State<NewMissionFlow> {
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.health_and_safety_outlined, color: C.cofre),
+                    Icon(PhosphorIconsRegular.firstAid, color: C.cofre),
                     const SizedBox(width: Space.s),
                     Expanded(child: Text('Seus dados de saúde', style: ts(16, weight: FontWeight.w700))),
                   ],
@@ -425,7 +429,7 @@ class _SelectTile extends StatelessWidget {
                   ),
                 ),
                 Icon(
-                  selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                  selected ? PhosphorIconsRegular.radioButton : PhosphorIconsRegular.circle,
                   color: selected ? C.mata : C.ink3,
                 ),
               ],
@@ -449,7 +453,7 @@ class _ReviewRow extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        border: last ? null : const Border(bottom: BorderSide(color: C.line)),
+        border: last ? null : Border(bottom: BorderSide(color: C.line)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

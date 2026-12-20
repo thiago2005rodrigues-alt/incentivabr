@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import '../data/models.dart';
 import 'tokens.dart';
 
-ThemeData buildTheme() {
+/// Monta o tema do Material a partir da paleta ativa (`C.palette`).
+/// Chame `C.use(palette)` antes.
+ThemeData buildTheme([Palette? palette]) {
+  final p = palette ?? C.palette;
   final scheme = ColorScheme.fromSeed(
-    seedColor: C.mata,
-    primary: C.mata,
-    onPrimary: Colors.white,
-    secondary: C.cofre,
-    surface: C.surface,
-    onSurface: C.ink,
-    error: C.erro,
+    seedColor: p.mata,
+    brightness: p.brightness,
+    primary: p.mata,
+    onPrimary: p.onPrimary,
+    secondary: p.cofre,
+    surface: p.surface,
+    onSurface: p.ink,
+    error: p.erro,
   );
 
   final textTheme = TextTheme(
@@ -21,30 +25,43 @@ ThemeData buildTheme() {
     titleMedium: ts(16, weight: FontWeight.w600),
     titleSmall: ts(14, weight: FontWeight.w600),
     bodyLarge: ts(16, height: 1.45),
-    bodyMedium: ts(15, color: C.ink2, height: 1.45),
-    bodySmall: ts(13, color: C.ink3, height: 1.4),
+    bodyMedium: ts(15, color: p.ink2, height: 1.45),
+    bodySmall: ts(13, color: p.ink3, height: 1.4),
     labelLarge: ts(15, weight: FontWeight.w600),
-    labelMedium: ts(13, weight: FontWeight.w600, color: C.ink2),
+    labelMedium: ts(13, weight: FontWeight.w600, color: p.ink2),
   );
+
+  final border = p.id == 'contraste' ? 2.0 : 1.5;
 
   return ThemeData(
     useMaterial3: true,
+    brightness: p.brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: C.bg,
+    scaffoldBackgroundColor: p.bg,
+    canvasColor: p.bg,
     fontFamily: F.text,
     textTheme: textTheme,
+    // Toda tela nova entra com um zoom suave (respeita "reduzir movimento").
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: ZoomPageTransitionsBuilder(),
+      TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
+      TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
+      TargetPlatform.windows: ZoomPageTransitionsBuilder(),
+      TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+      TargetPlatform.fuchsia: ZoomPageTransitionsBuilder(),
+    }),
     appBarTheme: AppBarTheme(
-      backgroundColor: C.bg,
+      backgroundColor: p.bg,
       surfaceTintColor: Colors.transparent,
-      foregroundColor: C.ink,
+      foregroundColor: p.ink,
       elevation: 0,
       centerTitle: false,
       titleTextStyle: ts(18, weight: FontWeight.w700, display: true),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: C.mata,
-        foregroundColor: Colors.white,
+        backgroundColor: p.mata,
+        foregroundColor: p.onPrimary,
         minimumSize: const Size(48, 52),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: ts(16, weight: FontWeight.w600),
@@ -52,72 +69,72 @@ ThemeData buildTheme() {
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: C.ink,
+        foregroundColor: p.ink,
         minimumSize: const Size(48, 52),
-        side: const BorderSide(color: C.line, width: 1.5),
+        side: BorderSide(color: p.line, width: border),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         textStyle: ts(16, weight: FontWeight.w600),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: C.mata,
+        foregroundColor: p.mata,
         minimumSize: const Size(48, 48),
         textStyle: ts(15, weight: FontWeight.w600),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: C.surface,
+      backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: C.mataSoft,
+      indicatorColor: p.mataSoft,
       height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (states) => ts(12.5,
             weight: states.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
-            color: states.contains(WidgetState.selected) ? C.mata : C.ink3),
+            color: states.contains(WidgetState.selected) ? p.mata : p.ink3),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? C.mata : C.ink3),
+        (states) => IconThemeData(color: states.contains(WidgetState.selected) ? p.mata : p.ink3),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: C.surface,
+      fillColor: p.surface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.line),
+        borderSide: BorderSide(color: p.line),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.line),
+        borderSide: BorderSide(color: p.line),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: C.mata, width: 2),
+        borderSide: BorderSide(color: p.mata, width: 2),
       ),
-      labelStyle: ts(15, color: C.ink2),
+      labelStyle: ts(15, color: p.ink2),
     ),
-    dividerTheme: const DividerThemeData(color: C.line, thickness: 1, space: 1),
-    bottomSheetTheme: const BottomSheetThemeData(
-      backgroundColor: C.surface,
+    dividerTheme: DividerThemeData(color: p.line, thickness: 1, space: 1),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
       showDragHandle: true,
     ),
-    dialogTheme: const DialogThemeData(
-      backgroundColor: C.surface,
+    dialogTheme: DialogThemeData(
+      backgroundColor: p.surface,
       surfaceTintColor: Colors.transparent,
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: C.ink,
-      contentTextStyle: ts(15, color: Colors.white),
+      backgroundColor: p.dark ? p.surface : p.ink,
+      contentTextStyle: ts(15, color: p.dark ? p.ink : p.bg),
     ),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? Colors.white : C.ink3),
+          (s) => s.contains(WidgetState.selected) ? p.onPrimary : p.ink3),
       trackColor: WidgetStateProperty.resolveWith(
-          (s) => s.contains(WidgetState.selected) ? C.mata : C.line),
+          (s) => s.contains(WidgetState.selected) ? p.mata : p.line),
     ),
   );
 }
@@ -127,11 +144,37 @@ extension CategoryColors on MissionCategory {
         MissionCategory.corpo => C.mata,
         MissionCategory.mente => C.mente,
         MissionCategory.bolso => C.bolso,
+        MissionCategory.habito => C.cofre,
       };
 
   Color get soft => switch (this) {
         MissionCategory.corpo => C.mataSoft,
         MissionCategory.mente => C.menteSoft,
         MissionCategory.bolso => C.bolsoSoft,
+        MissionCategory.habito => C.cofreSoft,
+      };
+}
+
+extension SpendReasonColors on SpendReason {
+  /// Cor de gráfico. Os hábitos que a pessoa quer largar ficam em tons quentes.
+  Color get color => switch (this) {
+        SpendReason.mercado => C.mata,
+        SpendReason.contas => C.cofre,
+        SpendReason.saude => C.mente,
+        SpendReason.transporte => const Color(0xFF3B8EA5),
+        SpendReason.educacao => const Color(0xFF6C8EBF),
+        SpendReason.lazer => C.ipe,
+        SpendReason.delivery => const Color(0xFFE07A1F),
+        SpendReason.cigarro => const Color(0xFFD64545),
+        SpendReason.apostas => const Color(0xFFB83280),
+        SpendReason.bebida => const Color(0xFF8E44AD),
+        SpendReason.impulso => const Color(0xFFF08C00),
+        SpendReason.outro => C.ink3,
+      };
+
+  /// Gasto ligado a um hábito que a pessoa quer largar.
+  bool get isHabit => switch (this) {
+        SpendReason.cigarro || SpendReason.apostas || SpendReason.bebida || SpendReason.delivery || SpendReason.impulso => true,
+        _ => false,
       };
 }

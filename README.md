@@ -17,6 +17,43 @@ Regra no código: `app/lib/domain/release_curve.dart`, testada em `app/test/rele
 ## Telas do mockup
 Boas-vindas e entrada · Início (saldo, travado, liberado) · Missões (ativas e concluídas) · Detalhe da missão (gráfico de liberação, trilha de etapas, histórico) · Registrar etapa (busca na fonte, confirmação, celebração) · Pop-up de continuidade · Nova missão em 4 passos (missão, valor, ritmo, revisão com consentimento LGPD) · Pix (enviar com teclado, receber com QR) · Extrato com filtros · Perfil (fontes de verificação, privacidade, parceiro regulado).
 
+## Novidades da v0.2 (redesign)
+
+- **Abertura animada**: a logo (moeda com broto de ipê) é desenhada à mão na tela, com vinheta sonora original (`app/assets/audio/intro.wav`, gerada por síntese, sem samples de terceiros). Dá para pular, silenciar e rever pelo Perfil.
+- **Temas**: Automático, Mata, Noite, Oceano, Pôr do sol e Alto contraste. Todos passam no contraste WCAG AA (`test/palette_contrast_test.dart`).
+- **Menu com categorias** (botão ☰ na Início): Conta, Missões, Hábitos e apoio, Futuro, Você.
+- **Hábitos**: missões para parar de fumar, apostas e bebida, com contador de dias, economia, linha do tempo da saúde (OMS), botão **"A vontade apertou"** (respiração guiada) e recaída sem multa.
+- **Pix com motivo**: antes de enviar, a pessoa escolhe "O que é esse gasto?". Cigarro, apostas, bebida, delivery e impulso abrem a **segunda chance**, com o custo real e as opções de desistir ou guardar no cofrinho. "Enviar mesmo assim" libera em 5 segundos.
+- **Pop-up de resgate**: "Deixar rendendo +X%" contra "Resgatar agora", com os números de verdade. O resgate fica sempre disponível.
+- **Corrida e caminhada ao vivo**: mapa com a rota, tempo, ritmo, batimentos, parciais por km, mensagens de apoio e resumo. Ao terminar, registra a etapa da missão.
+- **Meus gastos**: gráficos por motivo, saídas por mês, custo dos hábitos e gastos evitados.
+- **Investir**: total, rendimento, sequência de meses investindo, meta do mês, simulador do futuro e vitrine de produtos.
+- **Segurança**: CSP e cabeçalhos HTTP no `vercel.json`, CanvasKit servido pelo próprio site, CPF validado, limite de Pix noturno (R$ 1.000 entre 20h e 6h), proteção contra envio duplicado e contra encerrar missão duas vezes.
+
+### Pontos de integração (fase 2)
+
+| Onde | Hoje | Depois |
+|---|---|---|
+| `lib/features/run/run_screen.dart` (`RunSource`) | `RunSimulator` | GPS (`geolocator`), Apple Watch/HealthKit e Health Connect (`health`) |
+| `RouteMapPainter` | mapa desenhado | `flutter_map` (OpenStreetMap) ou Apple/Google Maps |
+| `AppState.products` e `investments` | dados de exemplo | API de investimentos do parceiro regulado, com taxa do dia |
+| `InvestMath` | taxa de exemplo (10% a.a.) | CDI/Selic oficial com data |
+| `AppState.sendPix` / `pixError` | em memória | Asaas Pix + ledger Blnk |
+| `services/sfx.dart` | `audioplayers` | igual |
+
+### Localização (corrida com GPS real)
+
+No navegador, o app pede a permissão sozinho (a Vercel já libera `geolocation` para o próprio site). No celular, depois do `flutter create`, acrescente:
+
+- **iOS** (`app/ios/Runner/Info.plist`): `NSLocationWhenInUseUsageDescription` com o texto "O Incentiva BR usa sua localização para desenhar a rota da corrida. A rota fica só no seu aparelho."
+- **Android** (`app/android/app/src/main/AndroidManifest.xml`): `<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>` e `ACCESS_COARSE_LOCATION`.
+
+Sem permissão, a corrida continua funcionando no modo simulado, com o mapa centrado em São Paulo.
+
+### Ícones
+
+Os ícones são da família [Phosphor](https://phosphoricons.com) (MIT), embutidos em `app/assets/fonts` porque o pacote `phosphor_flutter` não compila no Flutter atual. Para usar um ícone duotone novo, rode `python3 tools/gen_phosphor.py <clone de phosphor-icons/flutter>`.
+
 ## Publicar na Vercel
 1. Na Vercel: **Add New → Project** e importe este repositório.
 2. Não mude nada: o `vercel.json` já define o build (`scripts/vercel-build.sh` baixa o Flutter stable e gera `app/build/web`).
