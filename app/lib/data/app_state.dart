@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 
 import '../domain/money.dart';
+import '../domain/reminders.dart';
 import '../domain/release_curve.dart';
 import '../theme/tokens.dart';
+import 'bank_source.dart';
 import 'models.dart';
+import 'open_finance.dart';
 
 /// Estado do mockup. Tudo em memória, sem rede.
 /// Na fase 2 vira um repositório que conversa com a API Incentiva.
@@ -294,6 +297,98 @@ class AppState extends ChangeNotifier {
     );
     notifyListeners();
     return true;
+  }
+
+  // ------------------------------------------------------------ Open Finance
+
+  /// Bancos conectados pelo Open Finance.
+  final List<LinkedBank> linkedBanks = [];
+
+  /// Fonte dos dados dos bancos. Trocar por um agregador real na fase 2.
+  BankSource bankSource = const DemoBankSource();
+
+  bool isLinked(String bankId) => linkedBanks.any((b) => b.bank.id == bankId);
+
+  LinkedBank? linked(String bankId) => linkedBanks.where((b) => b.bank.id == bankId).firstOrNull;
+
+  /// Conecta um banco (após o consentimento). Devolve false se já estiver conectado.
+  bool connectBank(String bankId, {int consentMonths = 12}) {
+    if (isLinked(bankId) || consentMonths < 1 || consentMonths > 12) return false;
+    final info = BankInfo.byId(bankId);
+    if (info.id == BankInfo.incentiva.id) return false;
+    linkedBanks.add(bankSource.fetch(info, now: now, consentMonths: consentMonths));
+    notifyListeners();
+    return true;
+  }
+
+  /// Cancela o consentimento e apaga os dados daquele banco do aparelho.
+  void disconnectBank(String bankId) {
+    linkedBanks.removeWhere((b) => b.bank.id == bankId);
+    notifyListeners();
+  }
+
+  /// Saldo somado de todos os bancos conectados + a conta Incentiva.
+  int get consolidatedBalanceCents => balanceCents + linkedBanks.fold(0, (s, b) => s + b.balanceCents);
+
+  /// Todas as contas a pagar dos bancos conectados.
+  List<Bill> get allBills => [for (final b in linkedBanks) ...b.bills];
+
+  /// Contas que aparecem na central de avisos, por prioridade.
+  List<Bill> get alerts => Reminders.prioritized(allBills, now);
+
+  /// Contas com aviso urgente (atrasadas ou vencendo hoje).
+  int get urgentAlertCount => alerts.where((b) => Reminders.daysUntil(b, now) <= 0).length;
+
+  int get loanDebtCents => linkedBanks.fold(0, (s, b) => s + b.loanDebtCents);
+
+  int get monthlyLoanInstallmentsCents =>
+      linkedBanks.expand((b) => b.loans).fold(0, (s, l) => s + l.installmentCents);
+
+  /// Marca uma conta como paga. Com [fromBalance], paga com o saldo da conta
+  /// Incentiva (se houver saldo). Devolve false se não puder.
+  bool payBill(String billId, {bool fromBalance = false}) {
+    final bill = allBills.where((b) => b.id == billId).firstOrNull;
+    if (bill == null || bill.paid) return false;
+    if (fromBalance) {
+      if (bill.amountCents > balanceCents) return false;
+      balanceCents -= bill.amountCents;
+      transactions.insert(
+        0,
+        Transaction(
+          title: 'Pagamento: ${bill.title}',
+          subtitle: 'Pago com o saldo Incentiva',
+          amountCents: -bill.amountCents,
+          date: DateTime.now(),
+          kind: TxKind.pixOut,
+          reason: SpendReason.contas,
+        ),
+      );
+    }
+    bill.paid = true;
+    notifyListeners();
+    return true;
+  }
+
+  /// Saldo de fim de dia da conta Incentiva nos últimos [days] dias
+  /// (reconstruído a partir do extrato, do dia mais antigo ao de hoje).
+  List<int> incentivaDailyBalances(int days) {
+    final today = DateTime(now.year, now.month, now.day);
+    final out = List<int>.filled(days + 1, 0);
+    var bal = balanceCents;
+    var i = days;
+    out[i] = bal;
+    final sorted = [...transactions]..sort((a, b) => b.date.compareTo(a.date));
+    var t = 0;
+    for (var d = 0; d < days; d++) {
+      final dayStart = today.subtract(Duration(days: d));
+      while (t < sorted.length && !sorted[t].date.isBefore(dayStart)) {
+        bal -= sorted[t].amountCents;
+        t++;
+      }
+      i--;
+      out[i] = bal < 0 ? 0 : bal;
+    }
+    return out;
   }
 
   InvestProduct productById(String id) => products.firstWhere((p) => p.id == id);

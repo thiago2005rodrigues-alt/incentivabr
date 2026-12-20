@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 
+import '../../data/app_state.dart';
+import '../../data/open_finance.dart';
+
 import '../../theme/phosphor.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../../widgets/duo_icon.dart';
 import '../../widgets/mascot.dart';
+import '../banks/bank_widgets.dart';
 
 /// Conectar outros bancos pelo Open Finance Brasil.
 ///
@@ -16,10 +20,6 @@ import '../../widgets/mascot.dart';
 class OpenFinanceScreen extends StatelessWidget {
   const OpenFinanceScreen({super.key});
 
-  static const banks = [
-    'Banco do Brasil', 'Bradesco', 'Caixa', 'C6 Bank', 'Inter', 'Itaú',
-    'Mercado Pago', 'Nubank', 'PagBank', 'PicPay', 'Santander', 'Sicoob',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -79,18 +79,28 @@ class OpenFinanceScreen extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Space.l, vertical: Space.xs),
                   child: Column(
                     children: [
-                      for (final (i, b) in banks.indexed) ...[
+                      for (final (i, b) in BankInfo.all.indexed) ...[
                         if (i > 0) Divider(height: 1, color: C.line.withValues(alpha: 0.6)),
                         InkWell(
-                          onTap: () => _consentSheet(context, b),
+                          onTap: AppScope.of(context).isLinked(b.id) ? null : () => _consentSheet(context, b),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(vertical: 12),
                             child: Row(
                               children: [
-                                _BankAvatar(name: b),
+                                BankAvatar(bank: b, size: 40),
                                 const SizedBox(width: Space.m),
-                                Expanded(child: Text(b, style: ts(15.5, weight: FontWeight.w600))),
-                                Icon(PhosphorIconsRegular.caretRight, size: 16, color: C.ink3),
+                                Expanded(child: Text(b.name, style: ts(15.5, weight: FontWeight.w600))),
+                                if (AppScope.of(context).isLinked(b.id))
+                                  Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(PhosphorIconsRegular.checkCircle, size: 18, color: C.mata),
+                                      const SizedBox(width: 4),
+                                      Text('Conectado', style: ts(13, weight: FontWeight.w700, color: C.mata)),
+                                    ],
+                                  )
+                                else
+                                  Icon(PhosphorIconsRegular.caretRight, size: 16, color: C.ink3),
                               ],
                             ),
                           ),
@@ -107,7 +117,7 @@ class OpenFinanceScreen extends StatelessWidget {
     );
   }
 
-  Future<void> _consentSheet(BuildContext context, String bank) {
+  Future<void> _consentSheet(BuildContext context, BankInfo bank) {
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -116,28 +126,10 @@ class OpenFinanceScreen extends StatelessWidget {
   }
 }
 
-class _BankAvatar extends StatelessWidget {
-  const _BankAvatar({required this.name});
-
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final initials = name.split(' ').where((w) => w.isNotEmpty && w[0] == w[0].toUpperCase()).take(2).map((w) => w[0]).join();
-    return Container(
-      width: 40,
-      height: 40,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(color: C.bg, shape: BoxShape.circle, border: Border.all(color: C.line)),
-      child: Text(initials, style: ts(14, weight: FontWeight.w800, color: C.ink2)),
-    );
-  }
-}
-
 class _ConsentSheet extends StatefulWidget {
   const _ConsentSheet({required this.bank});
 
-  final String bank;
+  final BankInfo bank;
 
   @override
   State<_ConsentSheet> createState() => _ConsentSheetState();
@@ -153,10 +145,16 @@ class _ConsentSheetState extends State<_ConsentSheet> {
   int _months = 12;
 
   Future<void> _requestConsent() async {
+    // INTEGRAÇÃO: aqui o agregador abre o app do banco para a pessoa confirmar.
+    // Na demonstração, a confirmação é imediata e os dados são simulados.
+    final state = AppScope.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    final ok = state.connectBank(widget.bank.id, consentMonths: _months);
     Navigator.of(context).pop();
     messenger.showSnackBar(SnackBar(
-      content: Text('A conexão com ${widget.bank} será liberada na próxima versão. Seu pedido não envia nenhum dado.'),
+      content: Text(ok
+          ? '${widget.bank.name} conectado. Veja na aba Bancos (dados de demonstração).'
+          : '${widget.bank.name} já está conectado.'),
     ));
   }
 
@@ -170,7 +168,7 @@ class _ConsentSheetState extends State<_ConsentSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Conectar ${widget.bank}', style: ts(22, weight: FontWeight.w800, display: true)),
+            Text('Conectar ${widget.bank.name}', style: ts(22, weight: FontWeight.w800, display: true)),
             const SizedBox(height: Space.xs),
             Text('Escolha o que o Incentiva BR poderá ver.', style: ts(15, color: C.ink2)),
             const SizedBox(height: Space.m),
@@ -201,7 +199,7 @@ class _ConsentSheetState extends State<_ConsentSheet> {
               onPressed: any ? _requestConsent : null,
               style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(54)),
               icon: const Icon(PhosphorIconsRegular.arrowSquareOut),
-              label: Text('Continuar no app do ${widget.bank}'),
+              label: Text('Continuar no app do ${widget.bank.label}'),
             ),
             const SizedBox(height: Space.s),
             Text(

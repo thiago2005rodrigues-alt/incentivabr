@@ -2,16 +2,20 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import '../../theme/phosphor.dart';
-
 import '../../data/app_state.dart';
+import '../../data/open_finance.dart';
+import '../../domain/reminders.dart';
 import '../../domain/money.dart';
+import '../../theme/phosphor.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 import '../../widgets/duo_icon.dart';
 import '../../widgets/mascot.dart';
+import '../banks/bank_widgets.dart';
+import '../banks/bills_screen.dart';
 import '../open_finance/open_finance_screen.dart';
+import '../profile/profile_screen.dart';
 import '../insights/insights_screen.dart';
 import '../menu/menu_sheet.dart';
 import '../menu/theme_sheet.dart';
@@ -43,7 +47,15 @@ class HomeScreen extends StatelessWidget {
                 children: [
                   FadeSlideIn(delay: const Duration(milliseconds: 80), child: _QuickActions(onGoTo: onGoTo)),
                   const SizedBox(height: Space.l),
+                  if (state.alerts.isNotEmpty) ...[
+                    FadeSlideIn(delay: const Duration(milliseconds: 120), child: _PriorityBill(bill: state.alerts.first)),
+                    const SizedBox(height: Space.l),
+                  ],
                   FadeSlideIn(delay: const Duration(milliseconds: 160), child: _Banners(onGoTo: onGoTo)),
+                  if (state.linkedBanks.isNotEmpty) ...[
+                    const SectionHeader('Seus bancos'),
+                    _BanksSummary(onGoTo: onGoTo),
+                  ],
                   if (state.investedTotalCents == 0 && state.avoided.isEmpty) ...[
                     const SectionHeader('Primeiros passos'),
                     FadeSlideIn(delay: const Duration(milliseconds: 200), child: _FirstSteps(onGoTo: onGoTo)),
@@ -161,16 +173,24 @@ class _Header extends StatelessWidget {
                           onPressed: () => showAppMenu(context, onGoTo),
                           icon: const Icon(PhosphorIconsRegular.list, color: onTop),
                         ),
-                        Container(
-                          width: 36,
-                          height: 36,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.16),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                        Tooltip(
+                          message: 'Perfil',
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: () => Navigator.of(context)
+                                .push(MaterialPageRoute<void>(builder: (_) => const ProfileScreen())),
+                            child: Container(
+                              width: 36,
+                              height: 36,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.16),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+                              ),
+                              child: Text('AB', style: ts(13, weight: FontWeight.w800, color: onTop)),
+                            ),
                           ),
-                          child: Text('AB', style: ts(13, weight: FontWeight.w800, color: onTop)),
                         ),
                         const SizedBox(width: Space.s),
                         Expanded(
@@ -190,11 +210,17 @@ class _Header extends StatelessWidget {
                         IconButton(
                           tooltip: 'Notificações',
                           onPressed: () => _showNotifications(context),
-                          icon: Badge(
-                            smallSize: 8,
-                            backgroundColor: p.ipe,
-                            child: const Icon(PhosphorIconsRegular.bell, color: onTop),
-                          ),
+                          icon: state.urgentAlertCount > 0
+                              ? Badge(
+                                  label: Text('${state.urgentAlertCount}'),
+                                  backgroundColor: p.erro,
+                                  child: const Icon(PhosphorIconsRegular.bell, color: onTop),
+                                )
+                              : Badge(
+                                  smallSize: 8,
+                                  backgroundColor: p.ipe,
+                                  child: const Icon(PhosphorIconsRegular.bell, color: onTop),
+                                ),
                         ),
                       ],
                     ),
@@ -272,6 +298,27 @@ class _Header extends StatelessWidget {
           children: [
             Text('Notificações', style: ts(20, weight: FontWeight.w800, display: true)),
             const SizedBox(height: Space.m),
+            if (AppScope.of(context).alerts.isNotEmpty) ...[
+              Text('Contas por prioridade', style: ts(13, weight: FontWeight.w700, color: C.ink3)),
+              const SizedBox(height: Space.xs),
+              for (final b in AppScope.of(context).alerts.take(3))
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 3),
+                  child: UrgencyPill(bill: b, today: AppScope.of(context).now, showTitle: true),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton(
+                  onPressed: () {
+                    final nav = Navigator.of(context);
+                    nav.pop();
+                    nav.push(MaterialPageRoute<void>(builder: (_) => const BillsScreen()));
+                  },
+                  child: const Text('Ver todas as contas'),
+                ),
+              ),
+              Divider(color: C.line),
+            ],
             for (final (icon, color, title, body) in AppScope.of(context).demo ? [
               (PhosphorIconsDuotone.flowerLotus, C.mente, 'Meditação de hoje confirmada', 'R\$ 6,00 liberados na sua missão.'),
               (PhosphorIconsDuotone.chartLineUp, C.mata, 'Seu investimento rendeu', 'Sua reserva rendeu R\$ 18,40 este mês.'),
@@ -690,7 +737,7 @@ class _FirstSteps extends StatelessWidget {
     final steps = <(IconData, String, String, VoidCallback)>[
       (PhosphorIconsDuotone.piggyBank, 'Faça seu primeiro investimento', 'A partir de R\$ 1, com resgate todo dia',
           () => onGoTo(Tabs.invest)),
-      (PhosphorIconsDuotone.bank, 'Conecte seus outros bancos', 'Veja tudo num lugar só, com Open Finance',
+      (PhosphorIconsDuotone.bank, 'Conecte seus outros bancos', 'Todos os bancos num gráfico só, com avisos de contas',
           () => push(const OpenFinanceScreen())),
       (PhosphorIconsDuotone.chartPieSlice, 'Conheça Meus gastos', 'Saiba para onde vai cada real', () => push(const InsightsScreen())),
       (PhosphorIconsDuotone.palette, 'Deixe do seu jeito', 'Tema claro, escuro ou alto contraste', () => showThemeSheet(context)),
@@ -738,6 +785,113 @@ class _FirstSteps extends StatelessWidget {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A conta mais urgente de todos os bancos, sempre no topo da Início.
+class _PriorityBill extends StatelessWidget {
+  const _PriorityBill({required this.bill});
+
+  final Bill bill;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final late = Reminders.urgency(bill, state.now) == 2;
+    final accent = late ? C.erro : C.bolso;
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => showBillSheet(context, bill),
+        child: Container(
+          padding: const EdgeInsets.all(Space.l),
+          decoration: BoxDecoration(border: Border(left: BorderSide(color: accent, width: 4))),
+          child: Row(
+            children: [
+              DuoIcon(late ? PhosphorIconsDuotone.warningCircle : PhosphorIconsDuotone.bellRinging, color: accent, size: 28),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(late ? 'Conta atrasada' : 'Conta chegando', style: ts(12.5, weight: FontWeight.w700, color: accent)),
+                    Text(
+                      '${bill.title} · ${BankInfo.byId(bill.bankId).label}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: ts(15, weight: FontWeight.w700),
+                    ),
+                    Text(Reminders.status(bill, state.now), style: ts(13, color: C.ink2)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              Text(state.money(bill.amountCents), style: ts(15, weight: FontWeight.w800, tabular: true)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Resumo dos bancos conectados: total e uma barra com a fatia de cada um.
+class _BanksSummary extends StatelessWidget {
+  const _BanksSummary({required this.onGoTo});
+
+  final ValueChanged<int> onGoTo;
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final parts = <(Color, int)>[
+      (BankInfo.incentiva.colorOn(C.palette.dark), state.balanceCents),
+      for (final lb in state.linkedBanks) (lb.bank.colorOn(C.palette.dark), lb.balanceCents),
+    ];
+    final total = parts.fold<int>(0, (s, e) => s + math.max(0, e.$2));
+    return AppCard(
+      padding: EdgeInsets.zero,
+      child: InkWell(
+        onTap: () => onGoTo(Tabs.banks),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.l),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: Text('Saldo somado', style: ts(13, color: C.ink3))),
+                  Icon(PhosphorIconsRegular.caretRight, size: 16, color: C.ink3),
+                ],
+              ),
+              Text(state.money(state.consolidatedBalanceCents), style: ts(24, weight: FontWeight.w800, display: true, tabular: true)),
+              const SizedBox(height: Space.m),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(99),
+                child: SizedBox(
+                  height: 8,
+                  child: Row(
+                    children: [
+                      for (final (color, cents) in parts)
+                        if (cents > 0 && total > 0) Expanded(flex: math.max(1, cents * 1000 ~/ total), child: ColoredBox(color: color)),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: Space.m),
+              Wrap(
+                spacing: Space.s,
+                runSpacing: Space.xs,
+                children: [
+                  BankChip(bank: BankInfo.incentiva),
+                  for (final lb in state.linkedBanks) BankChip(bank: lb.bank),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

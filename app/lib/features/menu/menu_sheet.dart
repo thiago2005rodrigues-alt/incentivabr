@@ -5,7 +5,10 @@ import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../insights/insights_screen.dart';
+import '../banks/banks_screen.dart';
+import '../banks/bills_screen.dart';
 import '../open_finance/open_finance_screen.dart';
+import '../profile/profile_screen.dart';
 import '../pix/pix_screen.dart';
 import '../statement/statement_screen.dart';
 import 'theme_sheet.dart';
@@ -13,10 +16,10 @@ import 'theme_sheet.dart';
 /// Índices das abas do [AppShell].
 abstract final class Tabs {
   static const home = 0;
-  static const missions = 1;
-  static const pix = 2;
-  static const invest = 3;
-  static const profile = 4;
+  static const banks = 1;
+  static const missions = 2;
+  static const pix = 3;
+  static const invest = 4;
 }
 
 class _Item {
@@ -46,7 +49,9 @@ final _groups = <(String, List<_Item>)>[
       _Item(PhosphorIconsRegular.qrCode, 'Receber', (c, g) => _push(c, const PixReceiveScreen())),
       _Item(PhosphorIconsRegular.receipt, 'Extrato', (c, g) => _push(c, const StatementScreen())),
       _Item(PhosphorIconsRegular.chartPieSlice, 'Meus gastos', (c, g) => _push(c, const InsightsScreen())),
-      _Item(PhosphorIconsRegular.bank, 'Outros bancos', (c, g) => _push(c, const OpenFinanceScreen())),
+      _Item(PhosphorIconsRegular.bank, 'Seus bancos', (c, g) => _tab(c, g, Tabs.banks)),
+      _Item(PhosphorIconsRegular.bellRinging, 'Contas e avisos', (c, g) => _push(c, const BillsScreen())),
+      _Item(PhosphorIconsRegular.plusCircle, 'Conectar banco', (c, g) => _push(c, const OpenFinanceScreen())),
     ]
   ),
   (
@@ -59,7 +64,7 @@ final _groups = <(String, List<_Item>)>[
   (
     'Você',
     [
-      _Item(PhosphorIconsRegular.user, 'Perfil', (c, g) => _tab(c, g, Tabs.profile)),
+      _Item(PhosphorIconsRegular.user, 'Perfil', (c, g) => _push(c, const ProfileScreen())),
       _Item(PhosphorIconsRegular.palette, 'Aparência', (c, g) {
         final nav = Navigator.of(c);
         nav.pop();
