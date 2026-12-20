@@ -1,0 +1,9 @@
+Fotos dos banners da tela de entrada (formato JPG, 1536 x 1024, até 400 KB cada):
+
+  boas-vindas-1.jpg  caminhada ao ar livre, pessoas sorrindo
+  boas-vindas-2.jpg  sol da manhã, começo de dia
+  boas-vindas-3.jpg  amigos se exercitando juntos
+  boas-vindas-4.jpg  escolhendo o lado do bem (largando o vício, apoio)
+
+Enquanto um arquivo não existir, o app mostra a ilustração com o Jaguá.
+Os prompts para gerar cada foto estão em docs/identidade-visual.md.

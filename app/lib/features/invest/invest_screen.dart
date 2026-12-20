@@ -63,6 +63,7 @@ class InvestScreen extends StatelessWidget {
                                 style: ts(34, weight: FontWeight.w800, display: true, tabular: true, color: C.onPrimary),
                               ),
                         const SizedBox(height: Space.s),
+                        if (state.investedTotalCents > 0)
                         Row(
                           children: [
                             Icon(PhosphorIconsRegular.trendUp, size: 18, color: C.onPrimary),
@@ -82,7 +83,9 @@ class InvestScreen extends StatelessWidget {
                             const SizedBox(width: Space.m),
                             Expanded(
                               child: Text(
-                                '${state.investStreakMonths} meses seguidos investindo',
+                                state.investStreakMonths == 0
+                                    ? 'Comece sua sequência este mês'
+                                    : '${state.investStreakMonths} ${state.investStreakMonths == 1 ? 'mês seguido' : 'meses seguidos'} investindo',
                                 style: ts(15, weight: FontWeight.w700, color: C.onPrimary),
                               ),
                             ),

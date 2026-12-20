@@ -9,7 +9,7 @@ void main() {
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
 
-    final state = AppState()..showIntro = false;
+    final state = AppState(demo: true)..showIntro = false;
     final before = state.balanceCents;
     await tester.pumpWidget(IncentivaApp(state: state));
 

@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../domain/money.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../../widgets/mascot.dart';
 import '../habits/craving_screen.dart';
 import '../run/run_screen.dart';
 import 'mission_detail_screen.dart';
@@ -254,7 +255,9 @@ class _MissionList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (header != null) header!,
-              if (list.isEmpty)
+              if (list.isEmpty && active && filter == null)
+                _EmptyMissions()
+              else if (list.isEmpty)
                 Padding(
                   padding: const EdgeInsets.all(Space.xxl),
                   child: Text(
@@ -285,6 +288,37 @@ class _MissionList extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _EmptyMissions extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.all(Space.xl),
+      child: Column(
+        children: [
+          const Mascot(mood: MascotMood.cheer, size: 120),
+          const SizedBox(height: Space.m),
+          Text('Sua primeira missão começa aqui', textAlign: TextAlign.center,
+              style: ts(20, weight: FontWeight.w800, display: true)),
+          const SizedBox(height: Space.s),
+          Text(
+            'Trave um valor a partir de R\$ 20. Cada etapa cumprida, como correr, meditar ou passar um dia sem '
+            'fumar, devolve uma parte. O dinheiro é sempre seu.',
+            textAlign: TextAlign.center,
+            style: ts(15, color: C.ink2, height: 1.45),
+          ),
+          const SizedBox(height: Space.l),
+          FilledButton.icon(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NewMissionFlow())),
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            icon: const Icon(PhosphorIconsRegular.plus),
+            label: const Text('Criar minha primeira missão'),
+          ),
+        ],
+      ),
     );
   }
 }

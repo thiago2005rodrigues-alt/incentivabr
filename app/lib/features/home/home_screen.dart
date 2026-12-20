@@ -10,6 +10,8 @@ import '../../theme/tokens.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 import '../../widgets/duo_icon.dart';
+import '../../widgets/mascot.dart';
+import '../open_finance/open_finance_screen.dart';
 import '../insights/insights_screen.dart';
 import '../menu/menu_sheet.dart';
 import '../menu/theme_sheet.dart';
@@ -42,6 +44,10 @@ class HomeScreen extends StatelessWidget {
                   FadeSlideIn(delay: const Duration(milliseconds: 80), child: _QuickActions(onGoTo: onGoTo)),
                   const SizedBox(height: Space.l),
                   FadeSlideIn(delay: const Duration(milliseconds: 160), child: _Banners(onGoTo: onGoTo)),
+                  if (state.investedTotalCents == 0 && state.avoided.isEmpty) ...[
+                    const SectionHeader('Primeiros passos'),
+                    FadeSlideIn(delay: const Duration(milliseconds: 200), child: _FirstSteps(onGoTo: onGoTo)),
+                  ],
                   const SectionHeader('Sua vida financeira'),
                   FadeSlideIn(
                     delay: const Duration(milliseconds: 220),
@@ -54,7 +60,7 @@ class HomeScreen extends StatelessWidget {
                             bg: C.mataSoft,
                             title: 'Investido',
                             value: state.money(state.investedTotalCents),
-                            hint: '${state.investStreakMonths} meses seguidos',
+                            hint: state.investStreakMonths > 0 ? '${state.investStreakMonths} meses seguidos' : 'Comece com R\$ 1',
                             onTap: () => onGoTo(Tabs.invest),
                           ),
                         ),
@@ -66,7 +72,7 @@ class HomeScreen extends StatelessWidget {
                             bg: C.cofreSoft,
                             title: 'Você segurou',
                             value: state.money(state.avoidedTotalCents),
-                            hint: 'Ver meus gastos',
+                            hint: state.avoided.isEmpty ? 'Pense duas vezes no Pix' : 'Ver meus gastos',
                             onTap: () => push(const InsightsScreen()),
                           ),
                         ),
@@ -215,14 +221,18 @@ class _Header extends StatelessWidget {
                             spacing: Space.s,
                             runSpacing: Space.xs,
                             children: [
-                              _HeaderChip(
-                                icon: PhosphorIconsRegular.trendUp,
-                                text: '${state.money(state.investedYieldCents)} rendidos',
-                              ),
-                              _HeaderChip(
-                                icon: PhosphorIconsRegular.lockSimple,
-                                text: '${state.money(state.lockedTotalCents + state.releasedAvailableCents)} em missões',
-                              ),
+                              if (state.investedYieldCents > 0)
+                                _HeaderChip(
+                                  icon: PhosphorIconsRegular.trendUp,
+                                  text: '${state.money(state.investedYieldCents)} rendidos',
+                                ),
+                              if (state.lockedTotalCents + state.releasedAvailableCents > 0)
+                                _HeaderChip(
+                                  icon: PhosphorIconsRegular.lockSimple,
+                                  text: '${state.money(state.lockedTotalCents + state.releasedAvailableCents)} em missões',
+                                ),
+                              if (state.investedTotalCents == 0 && state.lockedTotalCents == 0)
+                                const _HeaderChip(icon: PhosphorIconsRegular.sparkle, text: 'Conta nova, tudo pronto'),
                             ],
                           ),
                         ],
@@ -262,10 +272,13 @@ class _Header extends StatelessWidget {
           children: [
             Text('Notificações', style: ts(20, weight: FontWeight.w800, display: true)),
             const SizedBox(height: Space.m),
-            for (final (icon, color, title, body) in [
+            for (final (icon, color, title, body) in AppScope.of(context).demo ? [
               (PhosphorIconsDuotone.flowerLotus, C.mente, 'Meditação de hoje confirmada', 'R\$ 6,00 liberados na sua missão.'),
               (PhosphorIconsDuotone.chartLineUp, C.mata, 'Seu investimento rendeu', 'Sua reserva rendeu R\$ 18,40 este mês.'),
               (PhosphorIconsDuotone.shieldCheck, C.cofre, 'Você segurou um gasto', 'R\$ 14,00 que ficaram com você ontem.'),
+            ] : [
+              (PhosphorIconsDuotone.sparkle, C.mata, 'Boas-vindas ao Incentiva BR', 'Sua conta está aberta e pronta para usar.'),
+              (PhosphorIconsDuotone.pixLogo, C.cofre, 'Pix recebido', 'R\$ 500,00 do seu primeiro depósito.'),
             ])
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -659,6 +672,71 @@ class _MiniCard extends StatelessWidget {
           Text(value, style: ts(18, weight: FontWeight.w800, tabular: true), maxLines: 1, overflow: TextOverflow.ellipsis),
           const SizedBox(height: 2),
           Text(hint, style: ts(12.5, weight: FontWeight.w600, color: color), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
+      ),
+    );
+  }
+}
+
+/// Checklist da conta nova, com o Jaguá. Some quando a pessoa começa a usar.
+class _FirstSteps extends StatelessWidget {
+  const _FirstSteps({required this.onGoTo});
+
+  final ValueChanged<int> onGoTo;
+
+  @override
+  Widget build(BuildContext context) {
+    void push(Widget w) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
+    final steps = <(IconData, String, String, VoidCallback)>[
+      (PhosphorIconsDuotone.piggyBank, 'Faça seu primeiro investimento', 'A partir de R\$ 1, com resgate todo dia',
+          () => onGoTo(Tabs.invest)),
+      (PhosphorIconsDuotone.bank, 'Conecte seus outros bancos', 'Veja tudo num lugar só, com Open Finance',
+          () => push(const OpenFinanceScreen())),
+      (PhosphorIconsDuotone.chartPieSlice, 'Conheça Meus gastos', 'Saiba para onde vai cada real', () => push(const InsightsScreen())),
+      (PhosphorIconsDuotone.palette, 'Deixe do seu jeito', 'Tema claro, escuro ou alto contraste', () => showThemeSheet(context)),
+    ];
+    return AppCard(
+      padding: const EdgeInsets.fromLTRB(Space.l, Space.l, Space.l, Space.s),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              const Mascot(mood: MascotMood.cheer, size: 72),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Text(
+                  'Eu sou o Jaguá! Vou andar com você. Bora dar os primeiros passos?',
+                  style: ts(15, weight: FontWeight.w600, height: 1.35),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: Space.s),
+          for (final (i, (icon, title, sub, onTap)) in steps.indexed) ...[
+            if (i > 0) Divider(height: 1, color: C.line.withValues(alpha: 0.6)),
+            InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.m),
+                child: Row(
+                  children: [
+                    IconBubble(icon, color: C.mata, background: C.mataSoft, size: 40, iconSize: 21),
+                    const SizedBox(width: Space.m),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(title, style: ts(15, weight: FontWeight.w700)),
+                          Text(sub, style: ts(13, color: C.ink3)),
+                        ],
+                      ),
+                    ),
+                    Icon(PhosphorIconsRegular.caretRight, size: 16, color: C.ink3),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

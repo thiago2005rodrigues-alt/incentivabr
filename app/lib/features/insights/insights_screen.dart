@@ -9,6 +9,7 @@ import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
+import '../../widgets/mascot.dart';
 import '../invest/invest_screen.dart';
 
 const _months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
@@ -70,8 +71,20 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         const SizedBox(height: Space.l),
                         if (total == 0)
                           Padding(
-                            padding: const EdgeInsets.all(Space.l),
-                            child: Text('Sem gastos com motivo nesse período.', style: ts(15, color: C.ink3)),
+                            padding: const EdgeInsets.all(Space.s),
+                            child: Row(
+                              children: [
+                                const Mascot(mood: MascotMood.calm, size: 76),
+                                const SizedBox(width: Space.m),
+                                Expanded(
+                                  child: Text(
+                                    'Nenhum gasto nesse período. Quando você fizer um Pix e escolher o motivo, '
+                                    'ele aparece aqui no gráfico.',
+                                    style: ts(14.5, color: C.ink2, height: 1.4),
+                                  ),
+                                ),
+                              ],
+                            ),
                           )
                         else
                           LayoutBuilder(builder: (context, box) {
@@ -156,6 +169,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                         const SizedBox(height: Space.xs),
                         Text('Pix e cartão. O mês atual em destaque.', style: ts(13, color: C.ink3)),
                         const SizedBox(height: Space.l),
+                        if (monthly.every((m) => m.$2 == 0))
+                          Text('Ainda sem saídas. Seu gráfico começa no primeiro gasto.', style: ts(14, color: C.ink3))
+                        else
                         BarChart(
                           values: [for (final m in monthly) m.$2],
                           labels: [for (final m in monthly) _months[m.$1.month - 1]],
@@ -166,6 +182,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   ),
                 ),
                 const SizedBox(height: Space.m),
+                if (state.avoided.isNotEmpty)
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 320),
                   child: AppCard(
