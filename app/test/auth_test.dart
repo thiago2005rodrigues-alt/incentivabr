@@ -100,7 +100,8 @@ void main() {
     // Perfil pelo avatar e sair.
     await tester.tap(find.byTooltip('Perfil'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('Sair da conta'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.ensureVisible(find.text('Sair da conta'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Sair da conta'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Sair'));
