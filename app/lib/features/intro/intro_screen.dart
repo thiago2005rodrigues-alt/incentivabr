@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import '../../data/app_state.dart';
 import '../../services/sfx.dart';
 import '../../theme/tokens.dart';
-import '../../widgets/brand.dart';
+import '../../widgets/mascot.dart';
 import '../shell.dart';
 
 /// Abertura do app: a logo é desenhada à mão, o som cresce, há um impacto
@@ -29,9 +29,6 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
   static const _seconds = 4.8;
   static const _bgDeep = Color(0xFF040A08);
   static const _bgGlow = Color(0xFF14513C);
-  static const _coin = Color(0xFF2FBF8A);
-  static const _leaf = Color(0xFFF4B000);
-  static const _ink = Color(0xFF04170F);
   static const _name = 'Incentiva BR';
 
   late final AnimationController _c = AnimationController(
@@ -157,13 +154,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
               children: [
                 Transform.scale(
                   scale: pop,
-                  child: HandDrawnLogo(
-                    progress: draw,
-                    size: logoSize,
-                    coin: _coin,
-                    leaf: _leaf,
-                    mark: _ink,
-                  ),
+                  child: LionMark(progress: draw, size: logoSize),
                 ),
                 const SizedBox(height: 28),
                 Padding(

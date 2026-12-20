@@ -2,11 +2,25 @@ import 'package:flutter/material.dart';
 
 import 'data/app_state.dart';
 import 'features/onboarding/welcome_screen.dart';
+import 'features/shell.dart';
+import 'services/backend.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
 
-void main() {
-  runApp(IncentivaApp(state: AppState()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = AppState();
+  try {
+    state.backend = await SupabaseBackend.init();
+    final acc = await state.backend.restore();
+    if (acc != null) {
+      state.showIntro = false;
+      await state.onSignedIn(acc);
+    }
+  } catch (_) {
+    // Sem servidor: o app abre no modo visitante.
+  }
+  runApp(IncentivaApp(state: state));
 }
 
 class IncentivaApp extends StatefulWidget {
@@ -72,7 +86,7 @@ class _IncentivaAppState extends State<IncentivaApp> with WidgetsBindingObserver
         debugShowCheckedModeBanner: false,
         theme: buildTheme(C.palette),
         themeAnimationDuration: Duration.zero,
-        home: const WelcomeScreen(),
+        home: widget.state.signedIn ? const AppShell() : const WelcomeScreen(),
       ),
     );
   }

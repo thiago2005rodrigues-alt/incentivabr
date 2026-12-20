@@ -378,7 +378,7 @@ class _NewMissionFlowState extends State<NewMissionFlow> {
           ),
         const SizedBox(height: Space.l),
         Text(
-          'Você pode encerrar a missão quando quiser e receber todo o valor travado de volta, sem multa. O dinheiro fica na sua conta de pagamento no ${state.partnerName}.',
+          'Você pode encerrar a missão quando quiser e receber todo o valor travado de volta, sem multa. O dinheiro continua na sua conta, só fica separado da missão.',
           style: ts(13, color: C.ink3, height: 1.45),
         ),
       ],
