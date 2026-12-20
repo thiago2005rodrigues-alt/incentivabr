@@ -41,6 +41,19 @@ Boas-vindas e entrada · Início (saldo, travado, liberado) · Missões (ativas 
 | `AppState.sendPix` / `pixError` | em memória | Asaas Pix + ledger Blnk |
 | `services/sfx.dart` | `audioplayers` | igual |
 
+### Localização (corrida com GPS real)
+
+No navegador, o app pede a permissão sozinho (a Vercel já libera `geolocation` para o próprio site). No celular, depois do `flutter create`, acrescente:
+
+- **iOS** (`app/ios/Runner/Info.plist`): `NSLocationWhenInUseUsageDescription` com o texto "O Incentiva BR usa sua localização para desenhar a rota da corrida. A rota fica só no seu aparelho."
+- **Android** (`app/android/app/src/main/AndroidManifest.xml`): `<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>` e `ACCESS_COARSE_LOCATION`.
+
+Sem permissão, a corrida continua funcionando no modo simulado, com o mapa centrado em São Paulo.
+
+### Ícones
+
+Os ícones são da família [Phosphor](https://phosphoricons.com) (MIT), embutidos em `app/assets/fonts` porque o pacote `phosphor_flutter` não compila no Flutter atual. Para usar um ícone duotone novo, rode `python3 tools/gen_phosphor.py <clone de phosphor-icons/flutter>`.
+
 ## Publicar na Vercel
 1. Na Vercel: **Add New → Project** e importe este repositório.
 2. Não mude nada: o `vercel.json` já define o build (`scripts/vercel-build.sh` baixa o Flutter stable e gera `app/build/web`).

@@ -1,6 +1,6 @@
-// GERADO a partir de phosphor-icons/flutter 2.1.0 (licença MIT, ver assets/fonts/LICENSE-Phosphor.txt).
-// O pacote original não compila no Flutter atual (IconData virou `final`), por isso as
-// fontes ficam em assets/fonts e as constantes aqui. Não edite à mão.
+// GERADO por tools/gen_phosphor.py a partir de phosphor-icons/flutter (licença MIT,
+// ver assets/fonts/LICENSE-Phosphor.txt). O pacote original não compila no Flutter
+// atual (IconData virou `final`). Não edite à mão: rode o gerador de novo.
 // ignore_for_file: constant_identifier_names
 
 import 'package:flutter/widgets.dart';
@@ -4539,9 +4539,8 @@ abstract final class PhosphorIconsDuotone {
   static const youtubeLogo = IconData(0xe4fd, fontFamily: 'PhosphorDuotone');
 }
 
-/// Camada de fundo (preenchimento suave) de cada ícone duotone, pelo codePoint do traço.
-/// Só os ícones duotone usados no app (mantém a fonte enxuta). Ao usar um novo, rode
-/// de novo o gerador (tools/gen_phosphor.py no README) ou acrescente a linha aqui.
+/// Camada de fundo (preenchimento suave) de cada ícone duotone usado no app,
+/// pelo codePoint do traço.
 const phosphorDuotoneFill = <int, IconData>{
   0xe157: IconData(0xe156, fontFamily: 'PhosphorDuotone'),
   0xe15b: IconData(0xe15a, fontFamily: 'PhosphorDuotone'),
