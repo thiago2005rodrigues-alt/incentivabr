@@ -95,7 +95,13 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Icon(PhosphorIconsRegular.shieldCheck, size: 15, color: C.ink3),
                         const SizedBox(width: 6),
-                        Text('Conta protegida · Parceiro autorizado pelo Banco Central', style: ts(12, color: C.ink3)),
+                        Flexible(
+                          child: Text(
+                            'Conta protegida · Parceiro autorizado pelo Banco Central',
+                            style: ts(12, color: C.ink3),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -307,7 +313,14 @@ class _HeaderChip extends StatelessWidget {
         children: [
           Icon(icon, size: 14, color: Colors.white),
           const SizedBox(width: 5),
-          Text(text, style: ts(12.5, weight: FontWeight.w600, color: Colors.white, tabular: true)),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ts(12.5, weight: FontWeight.w600, color: Colors.white, tabular: true),
+            ),
+          ),
         ],
       ),
     );
@@ -582,7 +595,14 @@ class _BannerCard extends StatelessWidget {
                       Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Text(data.cta, style: ts(13.5, weight: FontWeight.w700, color: Colors.white)),
+                          Flexible(
+                            child: Text(
+                              data.cta,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: ts(13.5, weight: FontWeight.w700, color: Colors.white),
+                            ),
+                          ),
                           const SizedBox(width: 4),
                           const Icon(PhosphorIconsRegular.arrowRight, size: 16, color: Colors.white),
                         ],
