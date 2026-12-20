@@ -4,45 +4,56 @@
 
 Um banco que cuida do seu dinheiro enquanto você cuida de si mesmo. Cada passo
 bom (uma caminhada, um dia sem cigarro, um gasto que você segurou) vira dinheiro
-que cresce. O símbolo é uma **moeda com um broto de ipê**: o dinheiro que brota.
+que cresce. O símbolo é a **cabeça do Juba, o leão**, num círculo verde: a juba
+dourada em pétalas redondas lembra **um sol nascendo e uma moeda**.
 
 **Frase da marca:** *Seu dinheiro cresce quando nós cuidamos dele e você cuida de si mesmo.*
 
 **Assinatura curta:** *Cada passo libera mais.*
 
-## Mascote: Jaguá, a onça
+## Mascote: Juba, o leão
 
-Uma onça-pintada jovem e atlética. O nome vem de *jaguara*, a palavra tupi para onça.
+Um leão jovem, forte e de olhar gentil. O nome é a parte que mais chama atenção
+nele: a **juba**, desenhada como um anel de pétalas douradas.
 
-- **Por que uma onça:** é forte, é brasileira e protege o seu território. A gente
-  protege o seu dinheiro e a sua vontade de mudar.
-- **Detalhes de marca:** as pintas são **moedinhas** (anel com um ponto no meio). A
-  **faixa de atleta amarelo-ipê** leva o broto da marca. A **camiseta verde-mata**
-  tem o emblema da moeda no peito.
+- **Por que um leão:** força, coragem e proteção. A gente protege o seu dinheiro
+  e a sua vontade de mudar. É o leão que **anda do seu lado**, não o que cobra.
+  Atenção: no Brasil, "o leão" também lembra o Imposto de Renda. Por isso o Juba
+  nunca aparece cobrando, mordendo ou bravo; ele sempre comemora e acompanha.
+- **Poucas cores, de propósito:** verde-mata (moletom), dourado-juba, creme
+  (rosto) e a tinta verde-escura dos traços. Sem pintas, faixas, folhas ou
+  bochechas coloridas. Assim ele funciona pequeno, em uma cor e ao lado de fotos.
 - **Personalidade:** parceiro de treino, não fiscal. Comemora cada passo, nunca dá
   bronca e nunca usa culpa. Quando a pessoa tem uma recaída, ele diz "recomeçar
   faz parte".
 - **Humores no app:** `happy` (padrão), `cheer` (acenando: boas-vindas e
   conquistas), `calm` (olhos fechados: respiração, momentos difíceis) e `proud`
   (orgulho do que a pessoa fez).
-- **Arquivos:** `marca/jagua-<humor>.svg` e `.png` (1024 px). Fonte única do
-  desenho: `tools/mascot/jagua.py`. Para mudar o mascote, edite esse arquivo e
-  rode `python3 tools/mascot/gerar.py`: o app e os arquivos da marca saem iguais.
+- **Símbolo da marca:** `marca/simbolo.svg`. É a cabeça do Juba simplificada
+  (10 pétalas, sem bigodes), feita para ler bem em 16 px. Vira o favicon, o ícone
+  do app (com versão "maskable" para Android) e o logo no topo das telas.
+- **Arquivos:** `marca/juba-<humor>.svg` e `.png` (1024 px), `marca/simbolo.*`.
+  Fonte única do desenho: `tools/mascot/juba.py`. Para mudar, edite esse arquivo
+  e rode `python3 tools/mascot/gerar.py`: app, marca, favicon e ícones saem iguais.
 
-**Não fazer:** Jaguá bravo, mostrando os dentes, com dinheiro voando ou apostando.
-Ele nunca aparece perto de cigarro, bebida ou jogo, nem para criticar.
+**Não fazer:** Juba bravo, rugindo, mostrando os dentes, com dinheiro voando,
+apostando ou cobrando. Ele nunca aparece perto de cigarro, bebida ou jogo.
 
 ## Cores
 
 | Nome | Hex | Uso |
 |---|---|---|
 | Verde-mata | `#0F5A43` | Cor principal, botões, topo do app |
-| Amarelo-ipê | `#F4B000` | Destaques, conquistas, a faixa do Jaguá |
+| Dourado-juba | `#F2A81D` | Destaques, conquistas, a juba do Juba |
+| Creme | `#FFE9C2` | Rosto do Juba, fundos quentes |
 | Azul-cofre | `#24457A` | Dinheiro guardado, segurança |
 | Roxo-mente | `#5B45A8` | Missões de mente e meditação |
 | Terra-bolso | `#7A4A00` | Missões de bolso e economia |
 | Fundo | `#F3F5F0` | Fundo claro, levemente esverdeado |
 | Tinta | `#10231C` | Texto principal |
+
+**Nas campanhas, só verde-mata, dourado-juba, creme e branco.** Azul e roxo
+ficam só dentro do app (categorias de missão), nunca em banners.
 
 São 6 temas no app: Automático, Mata, Noite, Oceano, Pôr do sol e Alto
 contraste. Todos passam no contraste WCAG AA, verificado em teste automático.
@@ -68,8 +79,8 @@ Nunca misture com Material Icons.
 - Nos textos oficiais (termos, Banco Central, LGPD), quem usa o app é **cliente**.
   É o mesmo padrão do Nubank, que chama os funcionários de "Nubankers" e quem
   usa o app de "clientes".
-- **Comunidade (marketing):** quem completa missões faz parte do **Bando da
-  Onça**, como a torcida tem um nome. Use o apelido em campanhas e redes
+- **Comunidade (marketing):** quem completa missões faz parte do **Bando do
+  Juba**, como a torcida tem um nome. Use o apelido em campanhas e redes
   sociais, não nas telas de dinheiro.
 - **Tom:** curto, caloroso e sem culpa. A gente reconhece o esforço e mostra os
   números de verdade. O botão de resgatar e o de "enviar mesmo assim" ficam
@@ -108,9 +119,9 @@ TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado
 Título grande, branco, fonte sans-serif geométrica extra-negrito, 2 linhas: "Cada passo vale."
 Subtítulo menor, branco 85% de opacidade, fonte sans-serif regular, até 2 linhas: "Caminhe, cuide de você e veja seu dinheiro crescer."
 
-ÍCONES: abaixo do subtítulo, uma fileira de 3 ícones de traço fino arredondado, em amarelo #F4B000, dentro de círculos brancos translúcidos: um tênis, uma moeda com um pequeno broto de duas folhas saindo do topo, um coração.
+ÍCONES: abaixo do subtítulo, uma fileira de 3 ícones de traço fino arredondado, em amarelo #F2A81D, dentro de círculos brancos translúcidos: um tênis, uma moeda com um pequeno broto de duas folhas saindo do topo, um coração.
 
-PALETA: verde-mata #0F5A43, amarelo-ipê #F4B000, branco. Sem nenhum outro texto além do indicado, sem logotipos, sem marcas de roupas, sem marca d'água.
+PALETA: verde-mata #0F5A43, amarelo-ipê #F2A81D, branco. Sem nenhum outro texto além do indicado, sem logotipos, sem marcas de roupas, sem marca d'água.
 ```
 
 ### 2. `boas-vindas-2.jpg`: sol da manhã
@@ -120,7 +131,7 @@ Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro c
 
 FOTO: mulher brasileira de ~35 anos, cabelo cacheado preso, sorrindo de olhos fechados e rosto levemente erguido para o sol da manhã, numa varanda de apartamento com plantas (costela-de-adão, samambaia), segurando uma caneca de café com as duas mãos, camiseta branca e calça de linho. Fotografia editorial, lente 85mm, f/1.8, luz do amanhecer entrando pela direita com leve brilho (lens flare suave), tons quentes. A mulher ocupa a metade direita da imagem.
 
-COMPOSIÇÃO: lado esquerdo com degradê de amarelo-ipê quente #F4B000 para creme #FFF3DC, área limpa para texto. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
+COMPOSIÇÃO: lado esquerdo com degradê de amarelo-ipê quente #F2A81D para creme #FFF3DC, área limpa para texto. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
 
 TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda):
 Título grande, verde-escuro #10231C, fonte sans-serif geométrica extra-negrito, 3 linhas: "Bom dia para você e para o seu bolso."
@@ -128,7 +139,7 @@ Subtítulo menor, verde-escuro 80% de opacidade, fonte sans-serif regular: "Come
 
 ÍCONES: fileira de 3 ícones de traço fino arredondado em verde-mata #0F5A43, dentro de círculos brancos: um sol nascendo, uma xícara, um cofrinho de porquinho.
 
-PALETA: amarelo-ipê #F4B000, creme #FFF3DC, verde-mata #0F5A43. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
+PALETA: amarelo-ipê #F2A81D, creme #FFF3DC, verde-mata #0F5A43. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
 ```
 
 ### 3. `boas-vindas-3.jpg`: exercício juntos
@@ -138,15 +149,15 @@ Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro c
 
 FOTO: pai brasileiro de ~45 anos e filho de ~20 anos correndo juntos na orla de uma praia brasileira ao amanhecer, sorrindo um para o outro em movimento natural, camisetas verde-escuras e tênis de corrida, mar calmo e céu limpo com tons de pêssego e azul. Fotografia editorial esportiva, lente 70mm, f/2.8, leve desfoque de movimento nos pés, luz rasante do sol nascente. Os dois ocupam a metade direita da imagem.
 
-COMPOSIÇÃO: lado esquerdo com degradê de azul-cofre #24457A (opaco na borda) para transparente. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
+COMPOSIÇÃO: lado esquerdo com degradê de verde-mata #0F5A43 (opaco na borda) para transparente. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
 
 TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda, em branco):
 Título grande, fonte sans-serif geométrica extra-negrito, 3 linhas: "Seu dinheiro rende enquanto você se cuida."
-Destaque pequeno em formato de etiqueta arredondada amarela #F4B000 com texto verde-escuro: "Investimentos a partir de R$ 1"
+Destaque pequeno em formato de etiqueta arredondada amarela #F2A81D com texto verde-escuro: "Investimentos a partir de R$ 1"
 
 ÍCONES: fileira de 3 ícones de traço fino arredondado em branco, dentro de círculos translúcidos: uma seta de gráfico subindo, um troféu, um tênis de corrida.
 
-PALETA: azul-cofre #24457A, amarelo-ipê #F4B000, branco. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
+PALETA: verde-mata #0F5A43, dourado #F2A81D, branco. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
 ```
 
 ### 4. `boas-vindas-4.jpg`: o lado do bem
@@ -156,23 +167,23 @@ Banner publicitário quadrado 1:1 (1080x1080) para um banco digital brasileiro c
 
 FOTO: homem brasileiro de ~30 anos sorrindo aliviado, olhos levemente marejados de alegria, recebendo um abraço de apoio de uma amiga ao ar livre num parque pela manhã; luz do sol atravessando as árvores (raios suaves), roupas claras, clima de vitória pessoal e recomeço. Nenhum cigarro, bebida, droga ou objeto de aposta visível na cena. Fotografia editorial documental, lente 50mm, f/2.0, pele natural, mãos anatômicas corretas. A dupla ocupa a metade direita da imagem.
 
-COMPOSIÇÃO: lado esquerdo com degradê de roxo-mente #5B45A8 para verde-mata #0F5A43, quase opaco na borda e transparente perto das pessoas. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
+COMPOSIÇÃO: lado esquerdo com degradê de verde-escuro #0B3B2C para verde-mata #0F5A43, quase opaco na borda e transparente perto das pessoas. Deixe os 12% superiores e os 10% inferiores sem texto ou ícone.
 
 TEXTO (exatamente assim, em português do Brasil, com acentos corretos, alinhado à esquerda, em branco):
 Título grande, fonte sans-serif geométrica extra-negrito, 3 linhas: "Escolha o lado do bem. Todo dia."
 Subtítulo menor, branco 85% de opacidade: "Largar um vício também é investir em você."
 
-ÍCONES: fileira de 3 ícones de traço fino arredondado em amarelo #F4B000, dentro de círculos brancos translúcidos: um escudo com um visto, um coração, um broto de duas folhas.
+ÍCONES: fileira de 3 ícones de traço fino arredondado em amarelo #F2A81D, dentro de círculos brancos translúcidos: um escudo com um visto, um coração, um broto de duas folhas.
 
-PALETA: roxo-mente #5B45A8, verde-mata #0F5A43, amarelo-ipê #F4B000, branco. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
+PALETA: verde-mata #0F5A43, dourado #F2A81D, branco. Sem outro texto além do indicado, sem logotipos, sem marca d'água.
 ```
 
-### Com o Jaguá no banner (opcional)
+### Com o Juba no banner (opcional)
 
-Envie `marca/jagua-cheer.png` junto com qualquer prompt acima e acrescente:
+Envie `marca/juba-cheer.png` junto com qualquer prompt acima e acrescente:
 
 ```
-Inclua no canto inferior direito, sem cobrir os rostos, o personagem da imagem de referência (uma onça-pintada mascote com faixa amarela e camiseta verde), em estilo ilustração 3D suave, acenando, ocupando cerca de 20% da altura do banner. Mantenha exatamente o mesmo personagem, as mesmas cores e os mesmos detalhes da referência.
+Inclua no canto inferior direito, sem cobrir os rostos, o personagem da imagem de referência (um leão mascote de juba dourada em pétalas redondas, rosto creme e moletom verde-escuro), em estilo ilustração 3D suave, acenando, ocupando cerca de 20% da altura do banner. Mantenha exatamente o mesmo personagem, as mesmas cores e os mesmos detalhes da referência. Não acrescente outras cores ao personagem.
 ```
 
 ### Prompts extras: banners da Início (opcional)
@@ -181,11 +192,11 @@ Inclua no canto inferior direito, sem cobrir os rostos, o personagem da imagem d
 
 **Meus gastos:** *Fotografia editorial de um casal brasileiro sentado no sofá olhando juntos para o celular com expressão de alívio e sorriso, sala iluminada e organizada, tons neutros com detalhes verdes, sem texto, sem logotipos na tela, formato 3:2.*
 
-### Prompt do Jaguá em 3D (campanhas e redes sociais)
+### Prompt do Juba em 3D (campanhas e redes sociais)
 
-> Personagem mascote 3D estilo animação, uma onça-pintada jovem, atlética e simpática, de pelagem dourada-alaranjada com pintas em forma de pequenos anéis com um ponto no centro, parecendo moedinhas, usando uma faixa amarelo-ipê na testa com um pequeno broto verde de duas folhas, camiseta verde-escura (#0F5A43) com um emblema redondo amarelo de moeda com broto no peito, olhos grandes e confiantes, sorriso caloroso, pose acenando com uma pata, corpo inteiro, fundo branco limpo, iluminação de estúdio suave, estilo de mascote de marca brasileira, amigável e forte, sem texto.
+> Personagem mascote 3D estilo animação, um leão jovem, forte e simpático, de olhar gentil e confiante. A juba é um anel de pétalas redondas e fofas em dourado #F2A81D, como um sol nascendo; o rosto e as orelhas são creme #FFE9C2; nariz e olhos verde-escuros #123A2D. Usa um moletom verde-mata #0F5A43 com gola creme e um pequeno emblema redondo dourado de moeda no peito. Pose acenando com uma pata, sorriso de boca aberta, corpo do peito para cima. Paleta restrita a essas quatro cores, sem pintas, sem faixas, sem acessórios coloridos. Fundo branco limpo, iluminação de estúdio suave, acabamento de mascote de marca brasileira, amigável e forte, sem texto, sem dentes à mostra.
 
-Para manter o personagem igual entre imagens, envie também `marca/jagua-cheer.png`
+Para manter o personagem igual entre imagens, envie também `marca/juba-cheer.png`
 como referência e peça: *"mantenha exatamente este personagem, as mesmas cores e
 os mesmos detalhes"*.
 
