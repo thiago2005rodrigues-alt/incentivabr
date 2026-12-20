@@ -4,11 +4,8 @@ import '../../data/app_state.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
-import '../habits/craving_screen.dart';
 import '../insights/insights_screen.dart';
-import '../missions/new_mission_flow.dart';
 import '../pix/pix_screen.dart';
-import '../run/run_screen.dart';
 import '../statement/statement_screen.dart';
 import 'theme_sheet.dart';
 
@@ -48,33 +45,6 @@ final _groups = <(String, List<_Item>)>[
       _Item(Icons.qr_code_2_rounded, 'Receber', (c, g) => _push(c, const PixReceiveScreen())),
       _Item(Icons.receipt_long_outlined, 'Extrato', (c, g) => _push(c, const StatementScreen())),
       _Item(Icons.pie_chart_outline_rounded, 'Meus gastos', (c, g) => _push(c, const InsightsScreen())),
-    ]
-  ),
-  (
-    'Missões',
-    [
-      _Item(Icons.flag_outlined, 'Minhas missões', (c, g) => _tab(c, g, Tabs.missions)),
-      _Item(Icons.add_task_rounded, 'Nova missão', (c, g) => _push(c, const NewMissionFlow())),
-      _Item(Icons.directions_run_rounded, 'Correr agora', (c, g) => _push(c, const RunScreen())),
-      _Item(Icons.directions_walk_rounded, 'Caminhar', (c, g) => _push(c, const RunScreen(walk: true))),
-    ]
-  ),
-  (
-    'Hábitos e apoio',
-    [
-      _Item(Icons.sos_rounded, 'A vontade apertou', (c, g) {
-        final m = firstActiveHabit(AppScope.of(c));
-        _push(c, m == null ? const NewMissionFlow() : CravingScreen(missionId: m.id));
-      }),
-      _Item(Icons.smoke_free_rounded, 'Parar de fumar', (c, g) {
-        final state = AppScope.of(c);
-        _push(c, NewMissionFlow(initialTemplate: state.templateByTitle('Um dia sem cigarro')));
-      }),
-      _Item(Icons.block_rounded, 'Largar apostas', (c, g) {
-        final state = AppScope.of(c);
-        _push(c, NewMissionFlow(initialTemplate: state.templateByTitle('Semana sem apostas')));
-      }),
-      _Item(Icons.shield_moon_outlined, 'Gastos evitados', (c, g) => _push(c, const InsightsScreen())),
     ]
   ),
   (

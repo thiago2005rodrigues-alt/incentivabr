@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart' show Position;
+import 'package:latlong2/latlong.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
@@ -8,17 +11,19 @@ import '../../data/app_state.dart';
 import '../../data/models.dart';
 import '../../domain/money.dart';
 import '../../domain/run_math.dart';
+import '../../services/location.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../missions/stage_check_screen.dart';
+import 'run_map.dart';
 
 /// De onde vêm os dados da atividade.
 ///
 /// INTEGRAÇÃO (fase 2):
 /// - [watch]: Apple Watch via HealthKit (pacote `health`, permissão de treino e rota).
-/// - [phone]: GPS do próprio celular (pacote `geolocator`, permissão de localização).
+/// - [phone]: GPS do próprio celular. JÁ É REAL (pacote `geolocator`), no navegador e no app.
 /// - [wearOs]: relógios Android via Health Connect (pacote `health`).
-/// Hoje os três usam o [RunSimulator], que produz os mesmos [TrackPoint]s.
+/// Relógios ainda usam o [RunSimulator] (partindo da sua localização real).
 enum RunSource { watch, phone, wearOs }
 
 extension RunSourceInfo on RunSource {
@@ -42,7 +47,7 @@ extension RunSourceInfo on RunSource {
 
   VerificationSource get verification => switch (this) {
         RunSource.watch => VerificationSource.appleSaude,
-        RunSource.phone => VerificationSource.appleSaude,
+        RunSource.phone => VerificationSource.incentiva,
         RunSource.wearOs => VerificationSource.healthConnect,
       };
 }
@@ -69,7 +74,14 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
   bool _paused = false;
   bool _registered = false;
   int _countdown = 3;
-  RunSimulator _sim = RunSimulator();
+  ActivityTrack _track = RunSimulator();
+  LatLng _origin = LocationService.fallback;
+  bool _locating = true;
+  bool _realLocation = false;
+  StreamSubscription<Position>? _gps;
+
+  /// Rastreio por GPS de verdade: celular escolhido e localização liberada.
+  bool get _realGps => _source == RunSource.phone && _realLocation;
   late final Ticker _ticker = createTicker(_onTick);
   Duration _lastTick = Duration.zero;
   double _carry = 0;
@@ -92,6 +104,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
     super.didChangeDependencies();
     if (_goalSet) return;
     _goalSet = true;
+    _locate();
     final m = _mission;
     if (m != null) {
       final km = RegExp(r'(\d+)\s*km').firstMatch(m.title);
@@ -106,8 +119,21 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
     return AppScope.of(context).missions.where((m) => m.id == id).firstOrNull;
   }
 
+  Future<void> _locate() async {
+    if (!_locating) setState(() => _locating = true);
+    final (pos, real) = await LocationService.current();
+    if (!mounted) return;
+    setState(() {
+      _origin = pos;
+      _realLocation = real;
+      _locating = false;
+      if (real) _source = RunSource.phone;
+    });
+  }
+
   @override
   void dispose() {
+    _gps?.cancel();
     _ticker.dispose();
     super.dispose();
   }
@@ -118,7 +144,11 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
     setState(() {
       _phase = _Phase.countdown;
       _countdown = 3;
-      _sim = RunSimulator(seed: DateTime.now().millisecond, basePace: widget.walk ? 640 : 358);
+      _carry = 0;
+      _cheeredKm = 0;
+      _track = _realGps
+          ? GpsTrack(_origin)
+          : RunSimulator(seed: DateTime.now().millisecond, basePace: widget.walk ? 640 : 358);
     });
     for (var i = 3; i >= 0; i--) {
       if (!mounted || _phase != _Phase.countdown) return;
@@ -133,6 +163,21 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
       _cheerSerial++;
     });
     _lastTick = Duration.zero;
+    final track = _track;
+    if (track is GpsTrack) {
+      _gps = LocationService.track().listen(
+        (p) {
+          if (!_paused && _phase == _Phase.live) track.addFix(p);
+        },
+        onError: (_) {
+          if (!mounted) return;
+          setState(() {
+            _cheer = 'O sinal de GPS caiu. Continue, a gente retoma quando voltar.';
+            _cheerSerial++;
+          });
+        },
+      );
+    }
     _ticker.start();
   }
 
@@ -140,12 +185,17 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
     final dt = (elapsed - _lastTick).inMicroseconds / 1e6;
     _lastTick = elapsed;
     if (_paused || _phase != _Phase.live) return;
-    _carry += dt * _speed;
+    final track = _track;
+    _carry += dt * (track is RunSimulator ? _speed : 1);
     final whole = _carry.floor();
     if (whole <= 0) return;
     _carry -= whole;
-    _sim.advance(whole);
-    final km = (_sim.meters / 1000).floor();
+    if (track is RunSimulator) {
+      track.advance(whole);
+    } else {
+      track.tick(whole); // no GPS real, o tempo passa e os pontos chegam pelo stream
+    }
+    final km = (_track.meters / 1000).floor();
     if (km > _cheeredKm) {
       _cheeredKm = km;
       HapticFeedback.mediumImpact();
@@ -174,9 +224,9 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
         title: Text('Terminar a ${widget.walk ? 'caminhada' : 'corrida'}?',
             style: ts(20, weight: FontWeight.w800, display: true)),
         content: Text(
-          _sim.meters / 1000 >= _goalKm
+          _track.meters / 1000 >= _goalKm
               ? 'Você bateu a meta de ${_goalKmLabel()}. Bora registrar!'
-              : 'Faltam ${formatDistance(_goalKm * 1000 - _sim.meters)} para a meta. Você pode continuar ou terminar assim mesmo.',
+              : 'Faltam ${formatDistance(_goalKm * 1000 - _track.meters)} para a meta. Você pode continuar ou terminar assim mesmo.',
           style: ts(15, color: C.ink2, height: 1.45),
         ),
         actions: [
@@ -187,6 +237,9 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
     );
     if (ok != true || !mounted) return;
     _ticker.stop();
+    await _gps?.cancel();
+    _gps = null;
+    if (!mounted) return;
     HapticFeedback.heavyImpact();
     setState(() => _phase = _Phase.summary);
   }
@@ -197,7 +250,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
     final m = _mission;
     if (m == null || _registered) return;
     final state = AppScope.of(context);
-    final detail = '${formatDistance(_sim.meters)} em ${formatDuration(_sim.seconds)}';
+    final detail = '${formatDistance(_track.meters)} em ${formatDuration(_track.seconds)}';
     final value = state.completeStage(m.id, detail: detail);
     setState(() => _registered = true);
     final messenger = ScaffoldMessenger.of(context);
@@ -253,15 +306,27 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(Radii.card),
                   child: SizedBox(
-                    height: 190,
+                    height: 230,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        CustomPaint(painter: RouteMapPainter(points: const [], palette: C.palette, showPulse: true)),
+                        RunMap(key: ValueKey(_origin), origin: _origin, points: const []),
                         Positioned(
                           left: 12,
                           top: 12,
-                          child: _Pill(icon: Icons.gps_fixed_rounded, text: 'Sinal de GPS bom', color: C.mata),
+                          child: _Pill(
+                            icon: _locating
+                                ? Icons.gps_not_fixed_rounded
+                                : _realLocation
+                                    ? Icons.gps_fixed_rounded
+                                    : Icons.location_off_outlined,
+                            text: _locating
+                                ? 'Buscando sua localização…'
+                                : _realLocation
+                                    ? 'Você está aqui'
+                                    : 'Localização padrão (São Paulo)',
+                            color: _realLocation ? C.mata : C.ink3,
+                          ),
                         ),
                       ],
                     ),
@@ -298,9 +363,10 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                     child: _SourceTile(
                       source: s,
                       selected: _source == s,
-                      connected: s == RunSource.phone || (state.connections[s.verification] ?? false),
+                      connected: s == RunSource.phone ? _realLocation : (state.connections[s.verification] ?? false),
+                      connectedLabel: s == RunSource.phone ? 'GPS ativo' : 'Conectado',
                       onTap: () => setState(() => _source = s),
-                      onConnect: () => state.toggleConnection(s.verification),
+                      onConnect: s == RunSource.phone ? _locate : () => state.toggleConnection(s.verification),
                     ),
                   ),
                 ),
@@ -319,11 +385,17 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 ],
               ),
               const SizedBox(height: Space.l),
+              if (_realGps)
+                SupportNote(
+                  'GPS de verdade ligado: o mapa, a distância e o ritmo vêm do seu celular. Bora para a rua!',
+                  icon: Icons.gps_fixed_rounded,
+                )
+              else
               Row(
                 children: [
                   Icon(Icons.fast_forward_rounded, size: 18, color: C.ink3),
                   const SizedBox(width: 6),
-                  Expanded(child: Text('Demonstração acelerada', style: ts(14, color: C.ink2))),
+                  Expanded(child: Text('Simulação (relógio em breve)', style: ts(14, color: C.ink2))),
                   SegmentedButton<int>(
                     segments: const [
                       ButtonSegment(value: 1, label: Text('1×')),
@@ -351,8 +423,8 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 ),
               const SizedBox(height: Space.s),
               Text(
-                'Mockup: a atividade é simulada. Na versão real, o GPS e os batimentos vêm do relógio ou do celular, '
-                'e a rota fica só no seu aparelho.',
+                'Com o GPS do celular a corrida é real. Apple Watch e relógios Android ainda são simulados até a '
+                'integração com o Saúde e o Health Connect. A rota fica só no seu aparelho.',
                 textAlign: TextAlign.center,
                 style: ts(12.5, color: C.ink3, height: 1.4),
               ),
@@ -384,7 +456,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
   }
 
   Widget _live(BuildContext context) {
-    final progress = (_sim.meters / (_goalKm * 1000)).clamp(0.0, 1.0);
+    final progress = (_track.meters / (_goalKm * 1000)).clamp(0.0, 1.0);
     return Column(
       key: const ValueKey('live'),
       children: [
@@ -393,16 +465,20 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
           child: Stack(
             fit: StackFit.expand,
             children: [
-              CustomPaint(painter: RouteMapPainter(points: _sim.points, palette: C.palette, showPulse: !_paused)),
+              RunMap(origin: _origin, points: _track.points, follow: !_paused),
               Positioned(
                 left: 12,
                 top: 12,
-                child: _Pill(icon: _source.icon, text: _source.label, color: C.cofre),
+                child: _Pill(icon: _source.icon, text: _realGps ? 'GPS real' : '${_source.label} (simulado)', color: C.cofre),
               ),
               Positioned(
                 right: 12,
                 top: 12,
-                child: _Pill(icon: Icons.favorite_rounded, text: '${_sim.bpm} bpm', color: C.erro),
+                child: _Pill(
+                  icon: Icons.favorite_rounded,
+                  text: _track.bpm == null ? '-- bpm' : '${_track.bpm} bpm',
+                  color: C.erro,
+                ),
               ),
               Positioned(
                 left: 12,
@@ -447,7 +523,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
               child: Column(
                 children: [
                   Text(
-                    (_sim.meters / 1000).toStringAsFixed(2).replaceAll('.', ','),
+                    (_track.meters / 1000).toStringAsFixed(2).replaceAll('.', ','),
                     style: ts(64, weight: FontWeight.w800, display: true, tabular: true, height: 1),
                   ),
                   Text('quilômetros', style: ts(14, color: C.ink3)),
@@ -461,9 +537,9 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                   const Spacer(),
                   Row(
                     children: [
-                      _Stat(label: 'Tempo', value: formatDuration(_sim.seconds)),
-                      _Stat(label: 'Ritmo agora', value: formatPace(_sim.currentPace)),
-                      _Stat(label: 'Ritmo médio', value: formatPace(_sim.avgPace)),
+                      _Stat(label: 'Tempo', value: formatDuration(_track.seconds)),
+                      _Stat(label: 'Ritmo agora', value: formatPace(_track.currentPace)),
+                      _Stat(label: 'Ritmo médio', value: formatPace(_track.avgPace)),
                     ],
                   ),
                   const Spacer(),
@@ -492,9 +568,11 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
   Widget _summary(BuildContext context) {
     final state = AppScope.of(context);
     final m = _mission;
-    final reached = _sim.meters / 1000 >= _goalKm;
-    final splits = _sim.splits;
-    final avgBpm = _sim.points.isEmpty ? 0 : _sim.points.map((p) => p.bpm).reduce((a, b) => a + b) ~/ _sim.points.length;
+    final reached = _track.meters / 1000 >= _goalKm;
+    final splits = _track.splits;
+    final avgBpm = _track.bpm == null || _track.points.isEmpty
+        ? null
+        : _track.points.map((p) => p.bpm).reduce((a, b) => a + b) ~/ _track.points.length;
     return ListView(
       key: const ValueKey('summary'),
       padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxl),
@@ -514,8 +592,8 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 delay: const Duration(milliseconds: 80),
                 child: Text(
                   reached
-                      ? 'Você completou ${formatDistance(_sim.meters)}. Isso é cuidado com você mesmo.'
-                      : 'Hoje foram ${formatDistance(_sim.meters)}. Amanhã tem mais, e você já sabe o caminho.',
+                      ? 'Você completou ${formatDistance(_track.meters)}. Isso é cuidado com você mesmo.'
+                      : 'Hoje foram ${formatDistance(_track.meters)}. Amanhã tem mais, e você já sabe o caminho.',
                   style: ts(15.5, color: C.ink2, height: 1.45),
                 ),
               ),
@@ -525,8 +603,8 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(Radii.card),
                   child: SizedBox(
-                    height: 220,
-                    child: CustomPaint(painter: RouteMapPainter(points: _sim.points, palette: C.palette, showPulse: false)),
+                    height: 260,
+                    child: RunMap(origin: _origin, points: _track.points, fitRoute: true),
                   ),
                 ),
               ),
@@ -537,15 +615,15 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
                   child: Column(
                     children: [
                       Row(children: [
-                        _Stat(label: 'Distância', value: formatDistance(_sim.meters)),
-                        _Stat(label: 'Tempo', value: formatDuration(_sim.seconds)),
-                        _Stat(label: 'Ritmo médio', value: formatPace(_sim.avgPace)),
+                        _Stat(label: 'Distância', value: formatDistance(_track.meters)),
+                        _Stat(label: 'Tempo', value: formatDuration(_track.seconds)),
+                        _Stat(label: 'Ritmo médio', value: formatPace(_track.avgPace)),
                       ]),
                       const SizedBox(height: Space.l),
                       Row(children: [
-                        _Stat(label: 'Batimentos', value: '$avgBpm bpm'),
-                        _Stat(label: 'Subida', value: '${_sim.elevationGain} m'),
-                        _Stat(label: 'Calorias', value: '${_sim.calories} kcal'),
+                        _Stat(label: 'Batimentos', value: avgBpm == null ? '--' : '$avgBpm bpm'),
+                        _Stat(label: 'Subida', value: '${_track.elevationGain} m'),
+                        _Stat(label: 'Calorias', value: '${_track.calories} kcal'),
                       ]),
                     ],
                   ),
@@ -602,11 +680,13 @@ class _SourceTile extends StatelessWidget {
     required this.connected,
     required this.onTap,
     required this.onConnect,
+    this.connectedLabel = 'Conectado',
   });
 
   final RunSource source;
   final bool selected;
   final bool connected;
+  final String connectedLabel;
   final VoidCallback onTap;
   final VoidCallback onConnect;
 
@@ -638,7 +718,7 @@ class _SourceTile extends StatelessWidget {
                 ),
               ),
               if (connected)
-                _Pill(icon: Icons.check_circle_rounded, text: 'Conectado', color: C.mata)
+                _Pill(icon: Icons.check_circle_rounded, text: connectedLabel, color: C.mata)
               else
                 TextButton(onPressed: onConnect, child: const Text('Conectar')),
             ],
@@ -841,146 +921,4 @@ class _SplitRow extends StatelessWidget {
       ),
     );
   }
-}
-
-/// Mapa estilizado desenhado no app: quarteirões, um parque, um rio e a rota.
-///
-/// INTEGRAÇÃO: trocar por um mapa real (ex.: `flutter_map` com OpenStreetMap,
-/// ou Apple/Google Maps) mantendo a rota por cima.
-class RouteMapPainter extends CustomPainter {
-  RouteMapPainter({required this.points, required this.palette, required this.showPulse});
-
-  final List<TrackPoint> points;
-  final Palette palette;
-  final bool showPulse;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final dark = palette.dark;
-    final land = dark ? const Color(0xFF17211C) : const Color(0xFFEFF1EA);
-    final block = dark ? const Color(0xFF1F2B25) : const Color(0xFFE2E6DC);
-    final street = dark ? const Color(0xFF2C3A33) : const Color(0xFFFFFFFF);
-    final park = dark ? const Color(0xFF1E3A2C) : const Color(0xFFCFE8D5);
-    final water = dark ? const Color(0xFF1B3346) : const Color(0xFFC6DFF0);
-
-    canvas.drawRect(Offset.zero & size, Paint()..color = land);
-
-    // Escala: cabe a rota inteira, com folga; sem rota, 1 px = 2 m.
-    var minX = -150.0, maxX = 150.0, minY = -150.0, maxY = 150.0;
-    for (final p in points) {
-      minX = math.min(minX, p.x);
-      maxX = math.max(maxX, p.x);
-      minY = math.min(minY, p.y);
-      maxY = math.max(maxY, p.y);
-    }
-    const pad = 36.0;
-    final scale = math.min((size.width - pad * 2) / (maxX - minX), (size.height - pad * 2) / (maxY - minY));
-    final cx = (minX + maxX) / 2;
-    final cy = (minY + maxY) / 2;
-    Offset toScreen(double x, double y) =>
-        Offset(size.width / 2 + (x - cx) * scale, size.height / 2 - (y - cy) * scale);
-
-    // Rio e parque, fixos no mundo (se movem junto com a rota).
-    final river = Path();
-    for (var i = -60; i <= 60; i++) {
-      final wx = i * 60.0;
-      final wy = -420 + math.sin(i / 6) * 90;
-      final o = toScreen(wx, wy);
-      i == -60 ? river.moveTo(o.dx, o.dy) : river.lineTo(o.dx, o.dy);
-    }
-    canvas.drawPath(river, Paint()
-      ..color = water
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(10, 70 * scale));
-    final parkCenter = toScreen(380, 260);
-    canvas.drawOval(
-      Rect.fromCenter(center: parkCenter, width: 520 * scale, height: 340 * scale),
-      Paint()..color = park,
-    );
-
-    // Quarteirões em grade de 120 m.
-    const blockM = 120.0;
-    final streetW = math.max(2.0, 14 * scale);
-    final startX = ((cx - size.width / scale) / blockM).floor() * blockM;
-    final startY = ((cy - size.height / scale) / blockM).floor() * blockM;
-    final blockPaint = Paint()..color = block;
-    for (var x = startX; x < cx + size.width / scale; x += blockM) {
-      for (var y = startY; y < cy + size.height / scale; y += blockM) {
-        final a = toScreen(x, y + blockM);
-        final r = Rect.fromLTWH(a.dx + streetW / 2, a.dy + streetW / 2, blockM * scale - streetW, blockM * scale - streetW);
-        if (r.width > 1 && r.height > 1) {
-          canvas.drawRRect(RRect.fromRectAndRadius(r, Radius.circular(3 * scale.clamp(0.3, 2))), blockPaint);
-        }
-      }
-    }
-    // Avenidas.
-    final avenue = Paint()
-      ..color = street
-      ..strokeWidth = math.max(3, 22 * scale);
-    canvas.drawLine(toScreen(cx - 5000, 0), toScreen(cx + 5000, 0), avenue);
-    canvas.drawLine(toScreen(0, cy - 5000), toScreen(0, cy + 5000), avenue);
-
-    if (points.isEmpty) {
-      _pin(canvas, size.center(Offset.zero), palette.mata);
-      return;
-    }
-
-    // Rota com contorno, colorida do começo (verde) ao fim (amarelo-ipê).
-    final pts = <Offset>[toScreen(0, 0), for (final p in points) toScreen(p.x, p.y)];
-    final step = math.max(1, pts.length ~/ 400);
-    final route = Path()..moveTo(pts.first.dx, pts.first.dy);
-    for (var i = step; i < pts.length; i += step) {
-      route.lineTo(pts[i].dx, pts[i].dy);
-    }
-    route.lineTo(pts.last.dx, pts.last.dy);
-    canvas.drawPath(route, Paint()
-      ..color = Colors.white.withValues(alpha: dark ? 0.25 : 0.9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round);
-    final bounds = route.getBounds();
-    canvas.drawPath(route, Paint()
-      ..shader = LinearGradient(colors: [palette.mata, palette.ipe]).createShader(bounds.inflate(1))
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round);
-
-    // Marcas de km.
-    var nextKm = 1000.0;
-    for (final p in points) {
-      if (p.meters >= nextKm) {
-        final o = toScreen(p.x, p.y);
-        canvas.drawCircle(o, 9, Paint()..color = palette.surface);
-        canvas.drawCircle(o, 9, Paint()
-          ..color = palette.mata
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2);
-        final tp = TextPainter(
-          text: TextSpan(text: '${(nextKm / 1000).round()}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: palette.ink)),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(canvas, o - Offset(tp.width / 2, tp.height / 2));
-        nextKm += 1000;
-      }
-    }
-
-    // Largada e posição atual.
-    canvas.drawCircle(pts.first, 7, Paint()..color = palette.surface);
-    canvas.drawCircle(pts.first, 5, Paint()..color = palette.mata);
-    _pin(canvas, pts.last, palette.cofre);
-  }
-
-  void _pin(Canvas canvas, Offset at, Color color) {
-    if (showPulse) {
-      final t = (DateTime.now().millisecondsSinceEpoch % 1500) / 1500;
-      canvas.drawCircle(at, 10 + 18 * t, Paint()..color = color.withValues(alpha: 0.35 * (1 - t)));
-    }
-    canvas.drawCircle(at, 10, Paint()..color = Colors.white);
-    canvas.drawCircle(at, 7, Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(covariant RouteMapPainter old) => true;
 }

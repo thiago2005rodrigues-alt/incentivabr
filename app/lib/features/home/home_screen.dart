@@ -8,8 +8,7 @@ import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 import '../insights/insights_screen.dart';
 import '../menu/menu_sheet.dart';
-import '../missions/mission_detail_screen.dart';
-import '../missions/new_mission_flow.dart';
+import '../pix/pix_screen.dart';
 import '../statement/statement_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -20,7 +19,6 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final active = state.activeMissions;
     return SafeArea(
       bottom: false,
       child: ListView(
@@ -60,13 +58,6 @@ class HomeScreen extends StatelessWidget {
                 const FadeSlideIn(delay: Duration(milliseconds: 80), child: _BalanceHero()),
                 const SizedBox(height: Space.l),
                 FadeSlideIn(delay: const Duration(milliseconds: 140), child: _QuickActions(onGoTo: onGoTo)),
-                if (state.releasedAvailableCents > 0) ...[
-                  const SizedBox(height: Space.l),
-                  FadeSlideIn(
-                    delay: const Duration(milliseconds: 200),
-                    child: _ReleasedBanner(onTap: () => onGoTo(Tabs.missions)),
-                  ),
-                ],
                 const SizedBox(height: Space.m),
                 FadeSlideIn(
                   delay: const Duration(milliseconds: 240),
@@ -98,22 +89,6 @@ class HomeScreen extends StatelessWidget {
                         ),
                       ),
                     ],
-                  ),
-                ),
-                SectionHeader('Suas missões', action: 'Ver todas', onAction: () => onGoTo(Tabs.missions)),
-                for (final m in active.take(2))
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Space.m),
-                    child: MissionCard(
-                      mission: m,
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(builder: (_) => MissionDetailScreen(missionId: m.id)),
-                      ),
-                    ),
-                  ),
-                _NewMissionTile(
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const NewMissionFlow()),
                   ),
                 ),
                 SectionHeader(
@@ -273,7 +248,7 @@ class _QuickActions extends StatelessWidget {
     final items = [
       (Icons.pix_rounded, 'Pix', () => onGoTo(Tabs.pix)),
       (Icons.pie_chart_outline_rounded, 'Meus gastos', () => push(const InsightsScreen())),
-      (Icons.add_task_rounded, 'Nova missão', () => push(const NewMissionFlow())),
+      (Icons.qr_code_2_rounded, 'Receber', () => push(const PixReceiveScreen())),
       (Icons.receipt_long_outlined, 'Extrato', () => push(const StatementScreen())),
     ];
     return Row(
@@ -307,87 +282,6 @@ class _QuickActions extends StatelessWidget {
   }
 }
 
-class _ReleasedBanner extends StatelessWidget {
-  const _ReleasedBanner({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    return AppCard(
-      color: C.ipeSoft,
-      onTap: onTap,
-      child: Row(
-        children: [
-          Icon(Icons.eco_rounded, color: C.bolso, size: 28),
-          const SizedBox(width: Space.m),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                style: ts(15, color: C.ink),
-                children: [
-                  TextSpan(
-                    text: state.money(state.releasedAvailableCents),
-                    style: ts(15, weight: FontWeight.w800, tabular: true),
-                  ),
-                  const TextSpan(text: ' já são seus. Continue as missões e as próximas etapas liberam mais.'),
-                ],
-              ),
-            ),
-          ),
-          Icon(Icons.chevron_right_rounded, color: C.ink2),
-        ],
-      ),
-    );
-  }
-}
-
-class _NewMissionTile extends StatelessWidget {
-  const _NewMissionTile({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(Radii.card),
-        child: Container(
-          padding: const EdgeInsets.all(Space.l),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(Radii.card),
-            border: Border.all(color: C.mata.withValues(alpha: 0.35), width: 1.5),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(color: C.mataSoft, borderRadius: BorderRadius.circular(14)),
-                child: Icon(Icons.add_rounded, color: C.mata),
-              ),
-              const SizedBox(width: Space.m),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Criar nova missão', style: ts(16, weight: FontWeight.w700)),
-                    Text('Corpo, mente, bolso ou hábitos. A partir de R\$ 20.', style: ts(13, color: C.ink3)),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Saudação pela hora do dia + uma frase de apoio que muda todo dia.
 class _DailyCheer extends StatelessWidget {
   const _DailyCheer({required this.name});
 

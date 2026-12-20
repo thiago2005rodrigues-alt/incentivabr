@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
-import '../../domain/money.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../intro/intro_screen.dart';
@@ -40,22 +39,6 @@ class ProfileScreen extends StatelessWidget {
                             Text(state.userFullName, style: ts(18, weight: FontWeight.w700)),
                             Text('CPF ${state.userCpfMasked}', style: ts(14, color: C.ink3)),
                           ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: Space.m),
-                AppCard(
-                  color: C.mataSoft,
-                  child: Row(
-                    children: [
-                      Icon(Icons.favorite_rounded, color: C.mata),
-                      const SizedBox(width: Space.m),
-                      Expanded(
-                        child: Text(
-                          'Você já liberou ${formatBRL(state.releasedAllTimeCents)} cuidando do corpo, da mente e do bolso.',
-                          style: ts(15, weight: FontWeight.w600),
                         ),
                       ),
                     ],
