@@ -103,6 +103,7 @@ class MissionProgressBar extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(99),
         child: SizedBox(
+          width: double.infinity,
           height: height,
           child: Stack(
             children: [

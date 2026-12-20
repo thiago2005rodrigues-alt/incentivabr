@@ -42,7 +42,7 @@ TextStyle ts(
     fontFamily: display ? F.display : F.text,
     fontSize: size,
     fontWeight: weight,
-    fontVariations: [FontVariation('wght', weight.value.toDouble())],
+    fontVariations: [FontVariation('wght', (FontWeight.values.indexOf(weight) + 1) * 100.0)],
     fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
     color: color,
     height: height,
