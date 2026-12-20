@@ -54,4 +54,4 @@ jobs:
             echo "::error title=test::${msg}"
           fi
           exit $code
-      - run: flutter build web --release
+      - run: flutter build web --release --no-web-resources-cdn

@@ -244,8 +244,13 @@ class _AreaPainter extends CustomPainter {
         final a = pt(v, i - 1);
         var b = pt(v, i);
         if (i > visible) b = Offset.lerp(a, b, visible - (i - 1))!;
-        final mid = (a.dx + b.dx) / 2;
-        p.cubicTo(mid, a.dy, mid, b.dy, b.dx, b.dy);
+        // Com muitos pontos, retas já ficam suaves; curvas por segmento criariam ondas.
+        if (v.length > 12) {
+          p.lineTo(b.dx, b.dy);
+        } else {
+          final mid = (a.dx + b.dx) / 2;
+          p.cubicTo(mid, a.dy, mid, b.dy, b.dx, b.dy);
+        }
       }
       return p;
     }

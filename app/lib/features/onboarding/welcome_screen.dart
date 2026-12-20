@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../data/app_state.dart';
+import '../../domain/cpf.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
@@ -17,6 +19,24 @@ class WelcomeScreen extends StatefulWidget {
 
 class _WelcomeScreenState extends State<WelcomeScreen> {
   bool _showLogin = false;
+  final _cpf = TextEditingController();
+  final _pass = TextEditingController();
+  bool _tried = false;
+
+  bool get _cpfOk => Cpf.isValid(_cpf.text);
+  bool get _passOk => _pass.text.length == 6;
+
+  @override
+  void dispose() {
+    _cpf.dispose();
+    _pass.dispose();
+    super.dispose();
+  }
+
+  void _enterWithPassword() {
+    setState(() => _tried = true);
+    if (_cpfOk && _passOk) _enter();
+  }
 
   void _enter() {
     final showIntro = AppScope.of(context).showIntro;
@@ -79,14 +99,40 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ] else ...[
                   Text('Que bom te ver', style: ts(32, weight: FontWeight.w800, display: true)),
                   const SizedBox(height: Space.xl),
-                  const TextField(
+                  TextField(
+                    controller: _cpf,
                     keyboardType: TextInputType.number,
-                    decoration: InputDecoration(labelText: 'CPF', hintText: '000.000.000-00'),
+                    autofillHints: const [AutofillHints.username],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(11),
+                      TextInputFormatter.withFunction(
+                        (old, value) => TextEditingValue(
+                          text: Cpf.format(value.text),
+                          selection: TextSelection.collapsed(offset: Cpf.format(value.text).length),
+                        ),
+                      ),
+                    ],
+                    onChanged: (_) => setState(() {}),
+                    decoration: InputDecoration(
+                      labelText: 'CPF',
+                      hintText: '000.000.000-00',
+                      errorText: _tried && !_cpfOk ? 'Confira o CPF' : null,
+                    ),
                   ),
                   const SizedBox(height: Space.m),
-                  const TextField(
+                  TextField(
+                    controller: _pass,
                     obscureText: true,
-                    decoration: InputDecoration(labelText: 'Senha de 6 dígitos'),
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.password],
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+                    onChanged: (_) => setState(() {}),
+                    onSubmitted: (_) => _enterWithPassword(),
+                    decoration: InputDecoration(
+                      labelText: 'Senha de 6 dígitos',
+                      errorText: _tried && !_passOk ? 'A senha tem 6 números' : null,
+                    ),
                   ),
                   const SizedBox(height: Space.s),
                   TextButton(onPressed: () {}, child: const Text('Esqueci minha senha')),
@@ -99,14 +145,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   ),
                   const SizedBox(height: Space.s),
                   OutlinedButton(
-                    onPressed: _enter,
+                    onPressed: _enterWithPassword,
                     style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(54)),
                     child: const Text('Entrar com senha'),
                   ),
                 ],
                 const SizedBox(height: Space.l),
                 Text(
-                  'Conta de pagamento mantida por Asaas Gestão Financeira, instituição autorizada pelo Banco Central. Mockup: nenhum dado é enviado.',
+                  'Conta de pagamento mantida por Asaas Gestão Financeira, instituição autorizada pelo Banco Central. Mockup: nenhum dado sai do aparelho.',
                   style: tt.bodySmall,
                 ),
               ],
