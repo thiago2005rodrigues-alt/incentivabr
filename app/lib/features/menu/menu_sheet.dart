@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../../data/app_state.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
