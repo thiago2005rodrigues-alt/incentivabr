@@ -6,6 +6,8 @@ import '../../domain/money.dart';
 import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../habits/habit_panel.dart';
+import '../run/run_screen.dart';
 import 'continuity_sheet.dart';
 import 'stage_check_screen.dart';
 
@@ -55,10 +57,14 @@ class MissionDetailScreen extends StatelessWidget {
                         flex: 2,
                         child: FilledButton.icon(
                           onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(builder: (_) => StageCheckScreen(missionId: m.id)),
+                            MaterialPageRoute<void>(
+                              builder: (_) => m.trackable
+                                  ? RunScreen(missionId: m.id, walk: m.title.startsWith('Caminhar'))
+                                  : StageCheckScreen(missionId: m.id),
+                            ),
                           ),
-                          icon: const Icon(Icons.check_circle_outline_rounded),
-                          label: const Text('Registrar etapa'),
+                          icon: Icon(m.trackable ? Icons.directions_run_rounded : Icons.check_circle_outline_rounded),
+                          label: Text(m.trackable ? 'Começar ${m.title.startsWith('Caminhar') ? 'caminhada' : 'corrida'}' : 'Registrar etapa'),
                         ),
                       ),
                     ],
@@ -74,6 +80,10 @@ class MissionDetailScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (m.habit != null && active) ...[
+                  HabitPanel(mission: m),
+                  const SizedBox(height: Space.l),
+                ],
                 _Header(mission: m),
                 const SizedBox(height: Space.l),
                 _ReleaseChart(mission: m),

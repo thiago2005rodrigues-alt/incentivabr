@@ -5,6 +5,8 @@ import '../../data/models.dart';
 import '../../domain/money.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
+import '../intro/intro_screen.dart';
+import '../menu/theme_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -102,6 +104,38 @@ class ProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SectionHeader('Aparência'),
+                AppCard(
+                  padding: const EdgeInsets.symmetric(vertical: Space.xs),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        leading: Icon(Icons.palette_outlined, color: C.ink2),
+                        title: Text('Tema', style: ts(15, weight: FontWeight.w600)),
+                        subtitle: Text(
+                          state.themeId == 'auto' ? 'Automático' : Palettes.byId(state.themeId).name,
+                          style: ts(13, color: C.ink3),
+                        ),
+                        trailing: Icon(Icons.chevron_right_rounded, color: C.ink3),
+                        onTap: () => showThemeSheet(context),
+                      ),
+                      SwitchListTile(
+                        value: state.introSound,
+                        onChanged: state.setIntroSound,
+                        secondary: Icon(Icons.music_note_outlined, color: C.ink2),
+                        title: Text('Som da abertura', style: ts(15, weight: FontWeight.w600)),
+                      ),
+                      ListTile(
+                        leading: Icon(Icons.movie_filter_outlined, color: C.ink2),
+                        title: Text('Ver a abertura de novo', style: ts(15, weight: FontWeight.w600)),
+                        trailing: Icon(Icons.chevron_right_rounded, color: C.ink3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => const IntroScreen(replay: true)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 const SectionHeader('Conta'),
                 AppCard(
                   padding: const EdgeInsets.symmetric(vertical: Space.xs),
@@ -132,7 +166,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Center(child: Text('Incentiva BR · mockup v0.1', style: ts(13, color: C.ink3))),
+                Center(child: Text('Incentiva BR · mockup v0.2', style: ts(13, color: C.ink3))),
               ],
             ),
           ),

@@ -13,10 +13,13 @@ import '../shell.dart';
 ///
 /// Respeita "reduzir movimento": nesse caso mostra só o quadro final.
 class IntroScreen extends StatefulWidget {
-  const IntroScreen({super.key, this.playSound = true});
+  const IntroScreen({super.key, this.playSound = true, this.replay = false});
 
   /// Os testes desligam o som.
   final bool playSound;
+
+  /// Aberta pelo perfil: ao terminar, só volta.
+  final bool replay;
 
   @override
   State<IntroScreen> createState() => _IntroScreenState();
@@ -74,6 +77,10 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     if (_left || !mounted) return;
     _left = true;
     Sfx.stop();
+    if (widget.replay) {
+      Navigator.of(context).pop();
+      return;
+    }
     Navigator.of(context).pushReplacement(
       PageRouteBuilder<void>(
         transitionDuration: const Duration(milliseconds: 500),

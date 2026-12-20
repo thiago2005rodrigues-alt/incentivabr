@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../data/app_state.dart';
+import '../../domain/money.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
+import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
+import '../insights/insights_screen.dart';
+import '../menu/menu_sheet.dart';
 import '../missions/mission_detail_screen.dart';
 import '../missions/new_mission_flow.dart';
-import '../pix/pix_screen.dart';
 import '../statement/statement_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -29,7 +32,12 @@ class HomeScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    const LogoMark(size: 34),
+                    IconButton(
+                      tooltip: 'Menu',
+                      onPressed: () => showAppMenu(context, onGoTo),
+                      icon: const Icon(Icons.menu_rounded),
+                    ),
+                    const LogoMark(size: 30),
                     const SizedBox(width: Space.s),
                     Expanded(
                       child: Text('Oi, ${state.userName}', style: ts(20, weight: FontWeight.w700, display: true)),
@@ -46,15 +54,53 @@ class HomeScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+                const SizedBox(height: Space.s),
+                FadeSlideIn(child: _DailyCheer(name: state.userName)),
                 const SizedBox(height: Space.m),
-                const _BalanceHero(),
+                const FadeSlideIn(delay: Duration(milliseconds: 80), child: _BalanceHero()),
                 const SizedBox(height: Space.l),
-                _QuickActions(onGoTo: onGoTo),
+                FadeSlideIn(delay: const Duration(milliseconds: 140), child: _QuickActions(onGoTo: onGoTo)),
                 if (state.releasedAvailableCents > 0) ...[
                   const SizedBox(height: Space.l),
-                  _ReleasedBanner(onTap: () => onGoTo(1)),
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 200),
+                    child: _ReleasedBanner(onTap: () => onGoTo(Tabs.missions)),
+                  ),
                 ],
-                SectionHeader('Suas missões', action: 'Ver todas', onAction: () => onGoTo(1)),
+                const SizedBox(height: Space.m),
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 240),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _MiniCard(
+                          icon: Icons.trending_up_rounded,
+                          color: C.mata,
+                          bg: C.mataSoft,
+                          title: 'Investido',
+                          value: state.money(state.investedTotalCents),
+                          hint: '${state.investStreakMonths} meses seguidos',
+                          onTap: () => onGoTo(Tabs.invest),
+                        ),
+                      ),
+                      const SizedBox(width: Space.m),
+                      Expanded(
+                        child: _MiniCard(
+                          icon: Icons.shield_moon_outlined,
+                          color: C.cofre,
+                          bg: C.cofreSoft,
+                          title: 'Você segurou',
+                          value: state.money(state.avoidedTotalCents),
+                          hint: 'Ver meus gastos',
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => const InsightsScreen()),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SectionHeader('Suas missões', action: 'Ver todas', onAction: () => onGoTo(Tabs.missions)),
                 for (final m in active.take(2))
                   Padding(
                     padding: const EdgeInsets.only(bottom: Space.m),
@@ -134,10 +180,13 @@ class _BalanceHero extends StatelessWidget {
           const SizedBox(height: Space.xs),
           Semantics(
             label: 'Saldo disponível',
-            child: Text(
-              state.money(state.balanceCents),
-              style: ts(36, weight: FontWeight.w700, display: true, tabular: true, letterSpacing: -0.5),
-            ),
+            child: state.hideValues
+                ? Text('R\$ ••••', style: ts(36, weight: FontWeight.w700, display: true, letterSpacing: -0.5))
+                : CountUp(
+                    cents: state.balanceCents,
+                    format: formatBRL,
+                    style: ts(36, weight: FontWeight.w700, display: true, tabular: true, letterSpacing: -0.5),
+                  ),
           ),
           const SizedBox(height: Space.l),
           const Divider(),
@@ -222,8 +271,8 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     void push(Widget w) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => w));
     final items = [
-      (Icons.pix_rounded, 'Pix', () => onGoTo(2)),
-      (Icons.qr_code_2_rounded, 'Receber', () => push(const PixReceiveScreen())),
+      (Icons.pix_rounded, 'Pix', () => onGoTo(Tabs.pix)),
+      (Icons.pie_chart_outline_rounded, 'Meus gastos', () => push(const InsightsScreen())),
       (Icons.add_task_rounded, 'Nova missão', () => push(const NewMissionFlow())),
       (Icons.receipt_long_outlined, 'Extrato', () => push(const StatementScreen())),
     ];
@@ -326,13 +375,93 @@ class _NewMissionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Criar nova missão', style: ts(16, weight: FontWeight.w700)),
-                    Text('Corpo, mente ou bolso. A partir de R\$ 20.', style: ts(13, color: C.ink3)),
+                    Text('Corpo, mente, bolso ou hábitos. A partir de R\$ 20.', style: ts(13, color: C.ink3)),
                   ],
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Saudação pela hora do dia + uma frase de apoio que muda todo dia.
+class _DailyCheer extends StatelessWidget {
+  const _DailyCheer({required this.name});
+
+  final String name;
+
+  static const _lines = [
+    'Pequenos passos todo dia mudam tudo. Hoje é mais um.',
+    'Cada gasto que você segura é um presente para o seu futuro.',
+    'Recomeçar também é avançar. Siga no seu ritmo.',
+    'Você está construindo algo maior do que parece.',
+    'Cuidar do corpo, da mente e do bolso é cuidar de você.',
+    'Constância vence pressa. Continue.',
+    'Orgulho de quem não desiste: você.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final now = DateTime.now();
+    final hello = now.hour < 12
+        ? 'Bom dia'
+        : now.hour < 18
+            ? 'Boa tarde'
+            : 'Boa noite';
+    final line = _lines[(now.difference(DateTime(now.year)).inDays) % _lines.length];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(text: '$hello! ', style: ts(15, weight: FontWeight.w700, color: C.mata)),
+          TextSpan(text: line, style: ts(15, color: C.ink2)),
+        ]),
+      ),
+    );
+  }
+}
+
+class _MiniCard extends StatelessWidget {
+  const _MiniCard({
+    required this.icon,
+    required this.color,
+    required this.bg,
+    required this.title,
+    required this.value,
+    required this.hint,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final Color bg;
+  final String title;
+  final String value;
+  final String hint;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: onTap,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+            child: Icon(icon, size: 19, color: color),
+          ),
+          const SizedBox(height: Space.s),
+          Text(title, style: ts(13, color: C.ink3)),
+          Text(value, style: ts(17, weight: FontWeight.w800, tabular: true), maxLines: 1, overflow: TextOverflow.ellipsis),
+          const SizedBox(height: 2),
+          Text(hint, style: ts(12.5, weight: FontWeight.w600, color: color), maxLines: 1, overflow: TextOverflow.ellipsis),
+        ],
       ),
     );
   }

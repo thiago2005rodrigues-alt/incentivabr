@@ -24,12 +24,16 @@ void main() {
 
     await tester.tap(find.text('Resgatar R\$ 21'));
     await tester.pumpAndSettle();
-    expect(find.text('Resgatar R\$ 21,00 agora?'), findsOneWidget);
+    expect(find.text('Deixar rendendo ou resgatar?'), findsOneWidget);
     expect(find.text('Continuar a missão'), findsOneWidget);
+    expect(find.text('Deixar rendendo'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Resgatar R\$ 21,00'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Resgatar R\$ 21,00'));
     await tester.pumpAndSettle();
     expect(state.balanceCents, before + 2100);
     expect(state.byId('m1').streak, 0);
   });
 }
+

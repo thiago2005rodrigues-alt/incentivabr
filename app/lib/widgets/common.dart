@@ -226,8 +226,18 @@ class TxTile extends StatelessWidget {
         tx.kind == TxKind.missionRelease ||
         tx.kind == TxKind.missionWithdraw ||
         tx.kind == TxKind.missionRefund;
-    final bg = isMission ? (tx.kind == TxKind.missionLock ? C.cofreSoft : C.ipeSoft) : C.bg;
-    final fg = isMission ? (tx.kind == TxKind.missionLock ? C.cofre : C.bolso) : C.ink2;
+    final isInvest = tx.kind == TxKind.invest || tx.kind == TxKind.redeem;
+    final bg = isMission
+        ? (tx.kind == TxKind.missionLock ? C.cofreSoft : C.ipeSoft)
+        : isInvest
+            ? C.mataSoft
+            : C.bg;
+    final fg = isMission
+        ? (tx.kind == TxKind.missionLock ? C.cofre : C.bolso)
+        : isInvest
+            ? C.mata
+            : C.ink2;
+    final icon = tx.reason?.icon ?? tx.icon;
     final amount = state.hideValues ? 'R\$ ••••' : formatBRL(tx.amountCents, showPlus: true);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -237,7 +247,7 @@ class TxTile extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-            child: Icon(tx.icon, size: 20, color: fg),
+            child: Icon(icon, size: 20, color: fg),
           ),
           const SizedBox(width: Space.m),
           Expanded(

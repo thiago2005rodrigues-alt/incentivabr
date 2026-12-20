@@ -49,15 +49,18 @@ ReleaseCurve curveFor(int lockedCents, Pace pace) {
 }
 
 class NewMissionFlow extends StatefulWidget {
-  const NewMissionFlow({super.key});
+  const NewMissionFlow({super.key, this.initialTemplate});
+
+  /// Missão já escolhida (ex.: sugerida na segunda chance do Pix). Começa no passo 2.
+  final MissionTemplate? initialTemplate;
 
   @override
   State<NewMissionFlow> createState() => _NewMissionFlowState();
 }
 
 class _NewMissionFlowState extends State<NewMissionFlow> {
-  int _step = 0;
-  MissionTemplate? _template;
+  late int _step = widget.initialTemplate == null ? 0 : 1;
+  late MissionTemplate? _template = widget.initialTemplate;
   int _lockedCents = 50000;
   Pace _pace = Pace.equilibrado;
   bool _consent = false;

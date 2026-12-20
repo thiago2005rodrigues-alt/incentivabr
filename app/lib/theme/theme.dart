@@ -44,7 +44,7 @@ ThemeData buildTheme([Palette? palette]) {
     // Toda tela nova entra com um zoom suave (respeita "reduzir movimento").
     pageTransitionsTheme: const PageTransitionsTheme(builders: {
       TargetPlatform.android: ZoomPageTransitionsBuilder(),
-      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+      TargetPlatform.iOS: ZoomPageTransitionsBuilder(),
       TargetPlatform.macOS: ZoomPageTransitionsBuilder(),
       TargetPlatform.windows: ZoomPageTransitionsBuilder(),
       TargetPlatform.linux: ZoomPageTransitionsBuilder(),
@@ -152,5 +152,29 @@ extension CategoryColors on MissionCategory {
         MissionCategory.mente => C.menteSoft,
         MissionCategory.bolso => C.bolsoSoft,
         MissionCategory.habito => C.cofreSoft,
+      };
+}
+
+extension SpendReasonColors on SpendReason {
+  /// Cor de gráfico. Os hábitos que a pessoa quer largar ficam em tons quentes.
+  Color get color => switch (this) {
+        SpendReason.mercado => C.mata,
+        SpendReason.contas => C.cofre,
+        SpendReason.saude => C.mente,
+        SpendReason.transporte => const Color(0xFF3B8EA5),
+        SpendReason.educacao => const Color(0xFF6C8EBF),
+        SpendReason.lazer => C.ipe,
+        SpendReason.delivery => const Color(0xFFE07A1F),
+        SpendReason.cigarro => const Color(0xFFD64545),
+        SpendReason.apostas => const Color(0xFFB83280),
+        SpendReason.bebida => const Color(0xFF8E44AD),
+        SpendReason.impulso => const Color(0xFFF08C00),
+        SpendReason.outro => C.ink3,
+      };
+
+  /// Gasto ligado a um hábito que a pessoa quer largar.
+  bool get isHabit => switch (this) {
+        SpendReason.cigarro || SpendReason.apostas || SpendReason.bebida || SpendReason.delivery || SpendReason.impulso => true,
+        _ => false,
       };
 }
