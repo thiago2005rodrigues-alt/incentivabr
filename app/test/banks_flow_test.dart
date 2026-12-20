@@ -40,6 +40,15 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
     expect(find.text('Todo o seu dinheiro'), findsOneWidget);
+
+    // Cartões: no formato de cartão, com o banco e o titular.
+    await tester.scrollUntilVisible(find.text('Seus cartões'), 300, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
+    expect(find.text('VISITANTE'), findsWidgets);
+    expect(find.text('Fatura atual'), findsOneWidget);
+    expect(find.text('Limite usado'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('Todo o seu dinheiro'), -300, scrollable: find.byType(Scrollable).last);
+    await tester.pumpAndSettle();
     expect(find.text('Saldo de cada banco'), findsOneWidget);
 
     // Modo velas.
@@ -51,8 +60,8 @@ void main() {
     await tester.scrollUntilVisible(find.text('Por banco'), 400, scrollable: find.byType(Scrollable).last);
     await tester.pumpAndSettle();
     final card = find.text('Banco do Brasil');
-    await tester.ensureVisible(card.first);
-    await tester.tap(card.first);
+    await tester.ensureVisible(card.last);
+    await tester.tap(card.last);
     await tester.pumpAndSettle();
     expect(find.text('Saldo dia a dia'), findsOneWidget);
     await tester.pageBack();

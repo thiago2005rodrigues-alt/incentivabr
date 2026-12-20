@@ -94,4 +94,19 @@ void main() {
     expect(v, hasLength(31));
     expect(v.last, s.balanceCents);
   });
+
+  test('cada banco conectado traz um cartão com o titular e números coerentes', () {
+    final s = AppState(now: now)..connectBank('nubank');
+    final card = s.allCards.single;
+    expect(card.bankId, 'nubank');
+    expect(card.holderName, 'Visitante');
+    expect(card.last4, hasLength(4));
+    expect(card.availableCents, lessThanOrEqualTo(card.limitCents));
+    expect(card.purchases, isNotEmpty);
+    expect(s.allBills.any((b) => b.kind == BillKind.cardInvoice && b.amountCents == card.invoiceCents), isTrue);
+    s.setCardShown(card.id, false);
+    expect(s.shownCards, isEmpty);
+    s.setCardShown(card.id, true);
+    expect(s.shownCards, hasLength(1));
+  });
 }

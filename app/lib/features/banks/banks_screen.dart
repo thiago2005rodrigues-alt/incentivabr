@@ -15,6 +15,8 @@ import '../open_finance/open_finance_screen.dart';
 import 'bank_detail_screen.dart';
 import 'bank_widgets.dart';
 import 'bills_screen.dart';
+import 'cards_section.dart';
+import 'owner_connect_screen.dart';
 
 /// Painel de todos os bancos: saldo consolidado, gráfico com uma linha por
 /// banco (na cor de cada um), entradas e saídas, contas por prioridade,
@@ -308,6 +310,19 @@ class _BanksScreenState extends State<BanksScreen> {
                   ],
                 ),
               ),
+              if (state.allCards.isNotEmpty) ...[
+                SectionHeader(
+                  'Seus cartões',
+                  action: 'Escolher',
+                  onAction: () => showChooseCardsSheet(context),
+                ),
+                if (state.shownCards.isEmpty)
+                  AppCard(
+                    child: Text('Nenhum cartão escolhido. Toque em Escolher para mostrar.', style: ts(14, color: C.ink2)),
+                  )
+                else
+                  CardsSection(cards: state.shownCards),
+              ],
               SectionHeader(
                 'Contas por prioridade',
                 action: alerts.isEmpty ? null : 'Ver todas',
@@ -534,6 +549,17 @@ class RealSyncCard extends StatelessWidget {
             const SizedBox(height: Space.s),
             Text(state.lastSyncMessage!, style: ts(12.5, color: C.ink3)),
           ],
+          const SizedBox(height: Space.xs),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const OwnerConnectScreen())),
+              icon: const Icon(PhosphorIconsRegular.sliders, size: 18),
+              label: Text(state.connStatus?.configured == true
+                  ? 'Conexão: ${state.connStatus!.connections} ${state.connStatus!.connections == 1 ? 'banco' : 'bancos'} · gerenciar'
+                  : 'Configurar a conexão com os bancos'),
+            ),
+          ),
         ],
       ),
     );

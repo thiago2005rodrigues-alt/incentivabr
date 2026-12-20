@@ -40,6 +40,7 @@ Bancos ──Open Finance──> Meu Pluggy ──API──> função pluggy-syn
 | Dado | API da Pluggy | Tabela | No app |
 |---|---|---|---|
 | Contas e saldos | `GET /accounts?itemId=` | `bank_accounts` | saldo e linha do banco no gráfico |
+| Cartões (limite, disponível, vencimento, fechamento, bandeira, titular) | `GET /accounts` (`creditData`, `owner`) e `GET /identity` | `bank_accounts` | cartões no formato de cartão |
 | Movimentações (90 dias) | `GET /transactions?accountId=` | `bank_transactions` | entrou, saiu, agendado, velas |
 | Faturas de cartão | `GET /bills?accountId=` | `bank_bills` | contas por prioridade e avisos |
 | Empréstimos | `GET /loans?itemId=` | `bank_loans` | dívida e parcelas |
@@ -68,9 +69,10 @@ como saldo.
 4. No Supabase (projeto `incentivabr`) > Edge Functions > Secrets, crie:
    `PLUGGY_CLIENT_ID`, `PLUGGY_CLIENT_SECRET` e `PLUGGY_ITEM_IDS` (os itemIds
    separados por vírgula). Não mande esses valores por chat.
-5. Abra sua conta no app (CPF e senha). Depois peça para marcar a sua conta como
-   dona (`is_owner = true`).
-6. Na aba **Bancos**, toque em **Sincronizar**.
+5. Sua conta no app já está marcada como dona (`is_owner = true`).
+6. Na aba **Bancos**, toque em **Configurar a conexão com os bancos** > **Verificar**
+   e depois **Sincronizar agora**. Depois disso o app sincroniza sozinho ao entrar,
+   se a última sincronização tiver mais de 6 horas.
 
 **Renovação:** a autorização do Meu Pluggy vale 1 ano, e cada banco tem o próprio
 prazo de consentimento. Quando vencer, a sincronização avisa qual banco renovar.

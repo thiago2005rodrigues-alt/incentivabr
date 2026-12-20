@@ -43,6 +43,20 @@ class SyncResult {
   final List<LinkedBank> banks;
 }
 
+/// Situação da conexão real (Meu Pluggy) do dono.
+class ConnectionStatus {
+  const ConnectionStatus({required this.configured, required this.connections, this.lastSyncAt, this.lastOk, this.lastMessage, this.error});
+
+  final bool configured;
+  final int connections;
+  final DateTime? lastSyncAt;
+  final bool? lastOk;
+  final String? lastMessage;
+
+  /// Não deu para perguntar ao servidor.
+  final String? error;
+}
+
 /// Fronteira com o servidor. O app só conhece esta interface; os testes usam
 /// [OfflineBackend] e a versão publicada usa [SupabaseBackend].
 abstract class Backend {
@@ -64,6 +78,9 @@ abstract class Backend {
   Future<SyncResult> loadBanks({required DateTime now});
 
   Future<void> markBillPaid(String billId);
+
+  /// Pergunta ao servidor se a conexão real está configurada e quando sincronizou.
+  Future<ConnectionStatus> connectionStatus();
 }
 
 /// Sem servidor (testes e "explorar sem conta").
@@ -92,6 +109,9 @@ class OfflineBackend implements Backend {
   Future<SyncResult> loadBanks({required DateTime now}) async => const SyncResult(ok: false, message: 'Sem servidor.');
   @override
   Future<void> markBillPaid(String billId) async {}
+  @override
+  Future<ConnectionStatus> connectionStatus() async =>
+      const ConnectionStatus(configured: false, connections: 0, error: 'Sem servidor.');
 }
 
 /// Supabase: Auth (e-mail + senha), perfil com CPF protegido e as tabelas
@@ -216,6 +236,7 @@ class SupabaseBackend implements Backend {
         bills: results[2],
         loans: results[3],
         now: now,
+        holderFallback: _current?.fullName ?? 'Titular',
       );
       return SyncResult(ok: true, message: 'ok', banks: banks);
     } catch (_) {
@@ -229,6 +250,27 @@ class SupabaseBackend implements Backend {
       await _db.from('bank_bills').update({'paid': true}).eq('id', billId);
     } catch (_) {}
   }
+
+  @override
+  Future<ConnectionStatus> connectionStatus() async {
+    try {
+      final r = await _db.functions.invoke('pluggy-sync', body: {'action': 'status'});
+      final d = r.data as Map<String, dynamic>;
+      final last = d['ultima'] as Map<String, dynamic>?;
+      return ConnectionStatus(
+        configured: d['configurado'] as bool? ?? false,
+        connections: (d['conexoes'] as num?)?.toInt() ?? 0,
+        lastSyncAt: last?['finished_at'] != null ? DateTime.parse(last!['finished_at'] as String).toLocal() : null,
+        lastOk: last?['ok'] as bool?,
+        lastMessage: last?['message'] as String?,
+      );
+    } on FunctionException catch (e) {
+      final d = e.details;
+      return ConnectionStatus(configured: false, connections: 0, error: d is Map ? d['erro'] as String? : 'Falha ao consultar.');
+    } catch (_) {
+      return const ConnectionStatus(configured: false, connections: 0, error: 'Sem conexão.');
+    }
+  }
 }
 
 /// Monta os bancos do app a partir das linhas sincronizadas (puro, testável).
@@ -239,6 +281,7 @@ abstract final class RealBanks {
     required List<Map<String, dynamic>> bills,
     required List<Map<String, dynamic>> loans,
     required DateTime now,
+    String holderFallback = 'Titular',
     int days = 90,
   }) {
     final today = DateTime(now.year, now.month, now.day);
@@ -261,11 +304,13 @@ abstract final class RealBanks {
         final pending = t['status'] == 'PENDING' && date.isAfter(now);
         txs.add(BankTx(
           bankId: bank.id,
+          accountId: t['account_id'] as String,
           date: date,
           title: t['description'] as String,
           category: (t['category'] as String?) ?? 'Outros',
           amountCents: amount.abs(),
           kind: pending ? BankTxKind.scheduled : (amount >= 0 ? BankTxKind.income : BankTxKind.expense),
+          installment: t['installment_text'] as String?,
         ));
       }
       txs.sort((a, b) => b.date.compareTo(a.date));
@@ -324,7 +369,35 @@ abstract final class RealBanks {
             ),
       ];
 
+      DateTime? date(Object? v) => v == null ? null : DateTime.parse(v as String);
+      final cards = [
+        for (final a in accs)
+          if (a['type'] == 'CREDIT')
+            () {
+              final invoice = ((a['balance_cents'] as num?) ?? 0).toInt().abs();
+              final limit = ((a['credit_limit_cents'] as num?) ?? 0).toInt();
+              final masked = (a['number_masked'] as String?) ?? '';
+              final digits = masked.replaceAll(RegExp(r'\D'), '');
+              return CardAccount(
+                id: a['id'] as String,
+                bankId: bank.id,
+                name: (a['name'] as String?) ?? 'Cartão ${bank.label}',
+                last4: digits.length >= 4 ? digits.substring(digits.length - 4) : '••••',
+                holderName: (a['holder_name'] as String?) ?? holderFallback,
+                brand: a['card_brand'] as String?,
+                level: a['card_level'] as String?,
+                limitCents: limit,
+                availableCents: ((a['available_limit_cents'] as num?)?.toInt() ?? (limit - invoice)).clamp(0, limit > 0 ? limit : 1 << 40),
+                invoiceCents: invoice,
+                dueDate: date(a['bill_due_date']),
+                closeDate: date(a['bill_close_date']),
+                purchases: [for (final t in txs) if (t.accountId == a['id'] && t.kind == BankTxKind.expense) t],
+              );
+            }(),
+      ];
+
       out.add(LinkedBank(
+        cards: cards,
         bank: bank,
         connectedAt: now,
         consentMonths: 12,

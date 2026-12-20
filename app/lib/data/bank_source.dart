@@ -12,7 +12,7 @@ import 'open_finance.dart';
 ///   4. montar o [LinkedBank] igual ao que o [DemoBankSource] devolve.
 /// As telas não mudam: elas só leem [LinkedBank].
 abstract class BankSource {
-  LinkedBank fetch(BankInfo bank, {required DateTime now, required int consentMonths});
+  LinkedBank fetch(BankInfo bank, {required DateTime now, required int consentMonths, String holderName = 'Cliente Incentiva'});
 }
 
 /// Dados de demonstração, determinísticos por banco (o mesmo banco gera sempre
@@ -45,7 +45,7 @@ class DemoBankSource implements BankSource {
   ];
 
   @override
-  LinkedBank fetch(BankInfo bank, {required DateTime now, required int consentMonths}) {
+  LinkedBank fetch(BankInfo bank, {required DateTime now, required int consentMonths, String holderName = 'Cliente Incentiva'}) {
     final rnd = math.Random(_seed(bank.id));
     final today = DateTime(now.year, now.month, now.day);
     final start = today.subtract(const Duration(days: _days));
@@ -153,13 +153,61 @@ class DemoBankSource implements BankSource {
       ));
     }
 
-    // Fatura do cartão.
+    // Cartão de crédito: compras recentes (algumas parceladas) e a fatura atual.
+    const shops = <(String, String, int, int)>[
+      ('Supermercado', 'Mercado', 6000, 38000),
+      ('Posto de gasolina', 'Transporte', 9000, 25000),
+      ('iFood', 'Delivery', 3000, 9500),
+      ('Farmácia', 'Saúde', 2000, 14000),
+      ('Streaming', 'Lazer', 2190, 5590),
+      ('Loja de roupas', 'Compras', 9000, 60000),
+      ('Eletrônicos', 'Compras', 50000, 320000),
+      ('Academia', 'Saúde', 9900, 14900),
+    ];
+    final cardId = '${bank.id}-cc';
+    final purchases = <BankTx>[];
+    for (var i = 0; i < 9; i++) {
+      final sh = shops[rnd.nextInt(shops.length)];
+      final value = sh.$3 + rnd.nextInt(((sh.$4 - sh.$3) / 100).round()) * 100;
+      final parcels = value > 40000 ? 2 + rnd.nextInt(9) : 1;
+      final n = parcels > 1 ? 1 + rnd.nextInt(parcels) : 1;
+      purchases.add(BankTx(
+        bankId: bank.id,
+        accountId: cardId,
+        date: today.subtract(Duration(days: i * 2 + rnd.nextInt(2), hours: rnd.nextInt(12))),
+        title: sh.$1,
+        category: sh.$2,
+        amountCents: (value / parcels).round(),
+        kind: BankTxKind.expense,
+        installment: parcels > 1 ? '$n/$parcels' : null,
+      ));
+    }
+    final limit = (3 + rnd.nextInt(18)) * 50000;
+    final invoice = purchases.fold<int>(0, (s, t) => s + t.amountCents) + rnd.nextInt(20) * 5000;
+    final due = today.add(Duration(days: 3 + rnd.nextInt(26)));
+    const brands = ['MASTERCARD', 'VISA', 'ELO'];
+    const levels = ['Gold', 'Platinum', 'Black', 'Internacional'];
+    final card = CardAccount(
+      id: cardId,
+      bankId: bank.id,
+      name: 'Cartão ${bank.label}',
+      last4: (1000 + rnd.nextInt(8999)).toString(),
+      holderName: holderName,
+      brand: brands[rnd.nextInt(brands.length)],
+      level: levels[rnd.nextInt(levels.length)],
+      limitCents: limit,
+      availableCents: (limit - invoice).clamp(0, limit),
+      invoiceCents: invoice,
+      dueDate: due,
+      closeDate: due.subtract(const Duration(days: 7)),
+      purchases: purchases,
+    );
     bills.add(Bill(
       id: '${bank.id}-card',
       bankId: bank.id,
       title: 'Fatura do cartão ${bank.label}',
-      amountCents: 45000 + rnd.nextInt(50) * 5000,
-      dueDate: today.add(Duration(days: 3 + rnd.nextInt(26))),
+      amountCents: invoice,
+      dueDate: due,
       kind: BillKind.cardInvoice,
     ));
 
@@ -196,6 +244,7 @@ class DemoBankSource implements BankSource {
       loans: loans,
       bills: bills,
       candles: candles,
+      cards: [card],
     );
   }
 }

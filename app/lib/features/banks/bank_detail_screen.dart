@@ -8,6 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../../widgets/finance_charts.dart';
 import 'bank_widgets.dart';
+import 'cards_section.dart';
 
 /// Painel de um banco conectado: saldo, velas do saldo diário (na cor do
 /// banco), entrou/saiu/agendado, contas, empréstimos e movimentações.
@@ -162,6 +163,10 @@ class _BankDetailScreenState extends State<BankDetailScreen> {
                     Expanded(child: FlowTile(label: 'Agendado', cents: lb.scheduledCents, kind: BankTxKind.scheduled)),
                   ],
                 ),
+                if (lb.cards.isNotEmpty) ...[
+                  SectionHeader(lb.cards.length == 1 ? 'Cartão' : 'Cartões'),
+                  CardsSection(cards: lb.cards),
+                ],
                 if (bills.isNotEmpty || paid.isNotEmpty) ...[
                   const SectionHeader('Contas deste banco'),
                   AppCard(
