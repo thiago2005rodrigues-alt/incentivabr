@@ -356,12 +356,14 @@ class _FadeSlideInState extends State<FadeSlideIn> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     if (MediaQuery.of(context).disableAnimations) return widget.child;
-    return AnimatedBuilder(
-      animation: _t,
-      child: widget.child,
-      builder: (context, child) => Opacity(
-        opacity: _t.value,
-        child: Transform.translate(offset: Offset(0, (1 - _t.value) * widget.dy), child: child),
+    // FadeTransition + SlideTransition não reconstroem o filho a cada quadro e,
+    // no fim (opacidade 1), deixam de criar camada.
+    return FadeTransition(
+      opacity: _t,
+      child: AnimatedBuilder(
+        animation: _t,
+        child: widget.child,
+        builder: (context, child) => Transform.translate(offset: Offset(0, (1 - _t.value) * widget.dy), child: child),
       ),
     );
   }

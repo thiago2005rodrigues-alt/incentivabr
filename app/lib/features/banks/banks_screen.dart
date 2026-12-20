@@ -56,6 +56,8 @@ class _BanksScreenState extends State<BanksScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(Space.l, Space.s, Space.l, Space.xxl),
       children: [
+        if (AppScope.of(context).isOwner)
+          const Constrained(child: Padding(padding: EdgeInsets.only(bottom: Space.m), child: RealSyncCard())),
         Constrained(
           child: AppCard(
             padding: const EdgeInsets.all(Space.xl),
@@ -183,6 +185,8 @@ class _BanksScreenState extends State<BanksScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (state.isOwner)
+                const Padding(padding: EdgeInsets.only(bottom: Space.m), child: RealSyncCard()),
               if (demo)
                 Padding(
                   padding: const EdgeInsets.only(bottom: Space.m),
@@ -470,6 +474,66 @@ class _BankCard extends StatelessWidget {
               ],
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Sincronização real (Open Finance pelo Meu Pluggy). Só aparece para a conta
+/// do dono, a única liberada por enquanto.
+class RealSyncCard extends StatelessWidget {
+  const RealSyncCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+    final at = state.lastSyncAt;
+    final status = state.syncing
+        ? 'Buscando nos seus bancos...'
+        : at != null
+            ? 'Atualizado às ${at.hour.toString().padLeft(2, '0')}:${at.minute.toString().padLeft(2, '0')}'
+            : state.hasRealBanks
+                ? 'Dados da última sincronização'
+                : 'Ainda não sincronizado';
+    return AppCard(
+      color: C.mataSoft,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Icon(PhosphorIconsDuotone.plugsConnected, color: C.mata, size: 26),
+              const SizedBox(width: Space.m),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Seus bancos de verdade', style: ts(15.5, weight: FontWeight.w800)),
+                    Text(status, style: ts(13, color: C.ink2)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.s),
+              FilledButton.icon(
+                onPressed: state.syncing
+                    ? null
+                    : () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final r = await state.syncRealBanks();
+                        messenger.showSnackBar(SnackBar(content: Text(r.message)));
+                      },
+                icon: state.syncing
+                    ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                    : const Icon(PhosphorIconsRegular.arrowsClockwise, size: 18),
+                label: const Text('Sincronizar'),
+              ),
+            ],
+          ),
+          if (state.lastSyncMessage != null && !state.syncing) ...[
+            const SizedBox(height: Space.s),
+            Text(state.lastSyncMessage!, style: ts(12.5, color: C.ink3)),
+          ],
         ],
       ),
     );

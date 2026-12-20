@@ -188,7 +188,7 @@ class _Header extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
                               ),
-                              child: Text('AB', style: ts(13, weight: FontWeight.w800, color: onTop)),
+                              child: Text(state.userInitials, style: ts(13, weight: FontWeight.w800, color: onTop)),
                             ),
                           ),
                         ),
@@ -725,7 +725,7 @@ class _MiniCard extends StatelessWidget {
   }
 }
 
-/// Checklist da conta nova, com o Jaguá. Some quando a pessoa começa a usar.
+/// Checklist da conta nova, com o Juba. Some quando a pessoa começa a usar.
 class _FirstSteps extends StatelessWidget {
   const _FirstSteps({required this.onGoTo});
 
@@ -752,7 +752,7 @@ class _FirstSteps extends StatelessWidget {
               const SizedBox(width: Space.m),
               Expanded(
                 child: Text(
-                  'Eu sou o Jaguá! Vou andar com você. Bora dar os primeiros passos?',
+                  'Eu sou o Juba! Vou andar com você. Bora dar os primeiros passos?',
                   style: ts(15, weight: FontWeight.w600, height: 1.35),
                 ),
               ),

@@ -44,8 +44,44 @@ class BankInfo {
     BankInfo('sicoob', 'Sicoob', Color(0xFF7DB61C)),
   ];
 
-  static BankInfo byId(String id) =>
-      id == incentiva.id ? incentiva : all.firstWhere((b) => b.id == id, orElse: () => incentiva);
+  /// Instituições fora da lista que chegaram pela sincronização real.
+  static final Map<String, BankInfo> _extra = {};
+
+  static BankInfo byId(String id) {
+    if (id == incentiva.id) return incentiva;
+    return all.where((b) => b.id == id).firstOrNull ?? _extra[id] ?? incentiva;
+  }
+
+  static const _aliases = <String, String>{
+    'nubank': 'nubank',
+    'nu pagamentos': 'nubank',
+    'banco do brasil': 'bb',
+    'santander': 'santander',
+    'bradesco': 'bradesco',
+    'itaú': 'itau',
+    'itau': 'itau',
+    'caixa': 'caixa',
+    'inter': 'inter',
+    'c6': 'c6',
+    'mercado pago': 'mercadopago',
+    'picpay': 'picpay',
+    'pagbank': 'pagbank',
+    'pagseguro': 'pagbank',
+    'sicoob': 'sicoob',
+  };
+
+  /// Acha o banco pelo nome que o Open Finance devolve ("Nubank", "Banco do
+  /// Brasil (Open Finance)", "Itaú Unibanco"...). Desconhecido vira um banco
+  /// novo, cinza, com o próprio nome.
+  static BankInfo match(String institution) {
+    final n = institution.toLowerCase();
+    for (final MapEntry(key: k, value: id) in _aliases.entries) {
+      if (n.contains(k)) return byId(id);
+    }
+    final clean = institution.replaceAll(RegExp(r'\s*\(.*?\)'), '').trim();
+    final id = clean.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '-');
+    return _extra.putIfAbsent(id, () => BankInfo(id, clean.isEmpty ? 'Banco' : clean, const Color(0xFF6B7A74)));
+  }
 }
 
 /// Tipo de movimentação num banco conectado.

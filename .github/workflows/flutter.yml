@@ -55,3 +55,11 @@ jobs:
           fi
           exit $code
       - run: flutter build web --release --no-web-resources-cdn
+      - name: Tamanho do site
+        run: |
+          cd build/web
+          js=$(du -k main.dart.js | cut -f1)
+          parts=$(ls main.dart.js_*.part.js 2>/dev/null | wc -l)
+          fonts=$(du -ck assets/assets/fonts/* | tail -1 | cut -f1)
+          gz=$(gzip -c main.dart.js | wc -c)
+          echo "::notice title=tamanho::main.dart.js ${js} KB (gzip $((gz/1024)) KB), partes sob demanda ${parts}, fontes ${fonts} KB"

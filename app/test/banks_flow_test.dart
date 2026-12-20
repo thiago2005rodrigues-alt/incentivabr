@@ -13,8 +13,8 @@ void main() {
     final state = AppState()..showIntro = false;
     await tester.pumpWidget(IncentivaApp(state: state));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Abrir minha conta grátis'));
-    await tester.tap(find.text('Abrir minha conta grátis'));
+    await tester.ensureVisible(find.text('Explorar sem conta'));
+    await tester.tap(find.text('Explorar sem conta'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Bancos').hitTestable().last);

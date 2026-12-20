@@ -7,6 +7,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../intro/intro_screen.dart';
 import '../menu/theme_sheet.dart';
+import '../onboarding/auth_sheets.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -30,7 +31,7 @@ class ProfileScreen extends StatelessWidget {
                       CircleAvatar(
                         radius: 28,
                         backgroundColor: C.mataSoft,
-                        child: Text('AB', style: ts(18, weight: FontWeight.w800, color: C.mata, display: true)),
+                        child: Text(state.userInitials, style: ts(18, weight: FontWeight.w800, color: C.mata, display: true)),
                       ),
                       const SizedBox(width: Space.l),
                       Expanded(
@@ -39,6 +40,10 @@ class ProfileScreen extends StatelessWidget {
                           children: [
                             Text(state.userFullName, style: ts(18, weight: FontWeight.w700)),
                             Text('CPF ${state.userCpfMasked}', style: ts(14, color: C.ink3)),
+                            if (state.account != null)
+                              Text(state.account!.email, style: ts(13.5, color: C.ink3), overflow: TextOverflow.ellipsis),
+                            if (!state.signedIn)
+                              Text('Modo visitante: nada fica salvo', style: ts(13.5, color: C.bolso, weight: FontWeight.w600)),
                           ],
                         ),
                       ),
@@ -142,7 +147,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(width: Space.m),
                       Expanded(
                         child: Text(
-                          'Sua conta de pagamento é mantida por ${state.partnerName}, instituição autorizada pelo Banco Central. O Incentiva BR é o aplicativo de acesso.',
+                          'Versão de demonstração: a conta Incentiva ainda não movimenta dinheiro de verdade. No lançamento, ela será mantida por uma instituição autorizada pelo Banco Central.',
                           style: ts(14, color: C.ink, height: 1.45),
                         ),
                       ),
@@ -150,7 +155,35 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: Space.l),
-                Center(child: Text('Incentiva BR · versão 0.4 (demonstração)', style: ts(13, color: C.ink3))),
+                if (state.signedIn)
+                  OutlinedButton.icon(
+                    onPressed: () => confirmSignOut(context),
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52), foregroundColor: C.erro),
+                    icon: const Icon(PhosphorIconsRegular.signOut),
+                    label: const Text('Sair da conta'),
+                  )
+                else ...[
+                  FilledButton.icon(
+                    onPressed: () async {
+                      if (await showSignUpSheet(context) && context.mounted) goToApp(context);
+                    },
+                    style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    icon: const Icon(PhosphorIconsRegular.userPlus),
+                    label: const Text('Abrir minha conta'),
+                  ),
+                  const SizedBox(height: Space.s),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      if (await showSignInSheet(context) && context.mounted) goToApp(context);
+                    },
+                    style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                    icon: const Icon(PhosphorIconsRegular.signIn),
+                    label: const Text('Entrar'),
+                  ),
+                  TextButton(onPressed: () => confirmSignOut(context), child: const Text('Voltar para a tela de entrada')),
+                ],
+                const SizedBox(height: Space.l),
+                Center(child: Text('Incentiva BR · versão 0.5 (demonstração)', style: ts(13, color: C.ink3))),
               ],
             ),
           ),

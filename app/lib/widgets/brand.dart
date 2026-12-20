@@ -3,35 +3,17 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../theme/tokens.dart';
+import 'mascot.dart';
 
-/// Símbolo do Incentiva BR: uma moeda com um broto de ipê saindo do topo,
-/// desenhada como se fosse à mão. O dinheiro que você trava brota quando você
-/// cumpre a etapa. As raias no alto são o "incentivo": um empurrãozinho para cima.
-///
-/// [LogoMark] mostra o desenho pronto. [HandDrawnLogo] anima o traço de 0 a 1.
+/// Símbolo do Incentiva BR: a cabeça do Juba, o leão, com a juba em pétalas
+/// douradas (um sol nascendo, uma moeda). Mesmo desenho do favicon.
 class LogoMark extends StatelessWidget {
   const LogoMark({super.key, this.size = 40});
 
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Incentiva BR',
-      image: true,
-      child: SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: HandDrawnLogoPainter(
-            progress: 1,
-            coin: C.mata,
-            leaf: C.ipe,
-            mark: C.onPrimary,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => LionMark(size: size);
 }
 
 /// Logo animada: o traço é desenhado devagar, depois a cor "enche" o desenho.

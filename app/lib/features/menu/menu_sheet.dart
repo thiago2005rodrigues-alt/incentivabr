@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import '../../data/app_state.dart';
 import '../../theme/phosphor.dart';
 
 import '../../theme/tokens.dart';
@@ -6,6 +8,7 @@ import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../insights/insights_screen.dart';
 import '../banks/bills_screen.dart';
+import '../onboarding/auth_sheets.dart';
 import '../open_finance/open_finance_screen.dart';
 import '../profile/profile_screen.dart';
 import '../pix/pix_screen.dart';
@@ -113,6 +116,20 @@ Future<void> showAppMenu(BuildContext context, ValueChanged<int> goTo) {
               );
             }),
           ],
+          const SizedBox(height: Space.xl),
+          Builder(builder: (context) {
+            final state = AppScope.of(context);
+            return OutlinedButton.icon(
+              onPressed: () {
+                final nav = Navigator.of(context);
+                nav.pop();
+                confirmSignOut(nav.context);
+              },
+              style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(50)),
+              icon: Icon(state.signedIn ? PhosphorIconsRegular.signOut : PhosphorIconsRegular.signIn),
+              label: Text(state.signedIn ? 'Sair do Incentiva BR' : 'Entrar ou abrir conta'),
+            );
+          }),
         ],
       ),
     ),

@@ -1,18 +1,37 @@
 import 'package:flutter/material.dart';
 
 import 'data/app_state.dart';
+import 'features/onboarding/restore_screen.dart';
 import 'features/onboarding/welcome_screen.dart';
+import 'features/shell.dart';
+import 'services/backend.dart';
+import 'services/prefs.dart';
 import 'theme/theme.dart';
 import 'theme/tokens.dart';
 
-void main() {
-  runApp(IncentivaApp(state: AppState()));
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final state = AppState();
+  // Só leituras locais antes de abrir: nada de esperar a rede aqui.
+  state.showIntro = !await Prefs.introSeen();
+  var restoring = false;
+  try {
+    state.backend = await SupabaseBackend.init().timeout(const Duration(seconds: 4));
+    restoring = state.backend.hasSession;
+  } catch (_) {
+    // Sem servidor: o app abre no modo visitante.
+  }
+  AssetsIndex.load();
+  runApp(IncentivaApp(state: state, restoring: restoring));
 }
 
 class IncentivaApp extends StatefulWidget {
-  const IncentivaApp({super.key, required this.state});
+  const IncentivaApp({super.key, required this.state, this.restoring = false});
 
   final AppState state;
+
+  /// Há sessão salva: abre a tela de retomada, que busca o perfil e entra.
+  final bool restoring;
 
   @override
   State<IncentivaApp> createState() => _IncentivaAppState();
@@ -72,7 +91,9 @@ class _IncentivaAppState extends State<IncentivaApp> with WidgetsBindingObserver
         debugShowCheckedModeBanner: false,
         theme: buildTheme(C.palette),
         themeAnimationDuration: Duration.zero,
-        home: const WelcomeScreen(),
+        home: widget.restoring
+            ? const RestoreScreen()
+            : (widget.state.signedIn ? const AppShell() : const WelcomeScreen()),
       ),
     );
   }

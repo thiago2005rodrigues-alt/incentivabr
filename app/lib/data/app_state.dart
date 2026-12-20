@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../domain/money.dart';
+import '../services/backend.dart';
 import '../domain/reminders.dart';
 import '../domain/release_curve.dart';
 import '../theme/tokens.dart';
@@ -23,10 +24,95 @@ class AppState extends ChangeNotifier {
   /// Menor valor que dá para travar numa missão (R\$ 20).
   static const minLockCents = 2000;
 
-  final String userName = 'Ana';
-  final String userFullName = 'Ana Beatriz Souza';
-  final String userCpfMasked = '***.482.716-**';
-  final String partnerName = 'Asaas Gestão Financeira';
+  // ----------------------------------------------------------------- Conta
+
+  /// Servidor (Supabase na versão publicada; offline nos testes).
+  Backend backend = const OfflineBackend();
+
+  /// Quem entrou. Nulo = explorando sem conta (modo visitante).
+  Account? account;
+
+  bool get signedIn => account != null;
+  bool get isOwner => account?.isOwner ?? false;
+
+  String get userName => account?.firstName ?? (demo ? 'Ana' : 'visitante');
+  String get userFullName => account?.fullName ?? (demo ? 'Ana Beatriz Souza' : 'Visitante');
+  String get userCpfMasked => account?.cpfMasked ?? '***.***.***-**';
+  String get userInitials {
+    final parts = userFullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    if (parts.isEmpty) return 'IB';
+    return (parts.first[0] + (parts.length > 1 ? parts.last[0] : '')).toUpperCase();
+  }
+
+  /// A conta de pagamento ainda não existe de verdade: texto neutro.
+  final String partnerName = 'instituição parceira autorizada pelo Banco Central';
+
+  /// Entrou (cadastro ou login): começa uma conta nova e carrega os bancos reais.
+  Future<void> onSignedIn(Account acc) async {
+    _resetLocal();
+    account = acc;
+    notifyListeners();
+    if (acc.isOwner) await loadRealBanks();
+  }
+
+  /// Sai da conta e volta ao estado de conta nova.
+  Future<void> signOut() async {
+    await backend.signOut();
+    account = null;
+    _resetLocal();
+    notifyListeners();
+  }
+
+  void _resetLocal() {
+    missions.clear();
+    transactions.clear();
+    investments.clear();
+    avoided.clear();
+    linkedBanks.clear();
+    lastSyncMessage = null;
+    lastSyncAt = null;
+    _seedNewAccount();
+  }
+
+  // -------------------------------------------------- Sincronização real
+
+  bool syncing = false;
+  String? lastSyncMessage;
+  DateTime? lastSyncAt;
+
+  /// Há bancos reais (vindos do Open Finance) carregados?
+  bool get hasRealBanks => linkedBanks.any((b) => !b.demo);
+
+  void _setRealBanks(List<LinkedBank> banks) {
+    linkedBanks
+      ..removeWhere((b) => !b.demo || banks.any((r) => r.bank.id == b.bank.id))
+      ..insertAll(0, banks);
+  }
+
+  /// Lê o que já foi sincronizado (rápido, sem chamar os bancos).
+  Future<void> loadRealBanks() async {
+    final r = await backend.loadBanks(now: now);
+    if (r.ok && r.banks.isNotEmpty) {
+      _setRealBanks(r.banks);
+      notifyListeners();
+    }
+  }
+
+  /// Busca dados novos nos bancos (Meu Pluggy) e atualiza os gráficos.
+  Future<SyncResult> syncRealBanks() async {
+    if (syncing) return const SyncResult(ok: false, message: 'Já estou sincronizando.');
+    syncing = true;
+    notifyListeners();
+    final r = await backend.syncBanks(now: now);
+    syncing = false;
+    lastSyncMessage = r.message;
+    if (r.ok) {
+      lastSyncAt = DateTime.now();
+      _setRealBanks(r.banks);
+    }
+    notifyListeners();
+    return r;
+  }
 
   int balanceCents = 124890;
   bool hideValues = false;
@@ -365,6 +451,7 @@ class AppState extends ChangeNotifier {
       );
     }
     bill.paid = true;
+    if (linkedBanks.any((b) => !b.demo && b.bills.contains(bill))) backend.markBillPaid(bill.id);
     notifyListeners();
     return true;
   }

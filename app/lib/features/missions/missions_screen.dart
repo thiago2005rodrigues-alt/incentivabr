@@ -8,7 +8,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../../widgets/mascot.dart';
 import '../habits/craving_screen.dart';
-import '../run/run_screen.dart';
+import '../run/run_launcher.dart';
 import 'mission_detail_screen.dart';
 import 'new_mission_flow.dart';
 
@@ -145,8 +145,8 @@ class _Shortcuts extends StatelessWidget {
     final habit = firstActiveHabit(state);
     final items = [
       (PhosphorIconsRegular.plus, 'Nova missão', () => push(const NewMissionFlow())),
-      (PhosphorIconsRegular.personSimpleRun, 'Correr', () => push(const RunScreen())),
-      (PhosphorIconsRegular.personSimpleWalk, 'Caminhar', () => push(const RunScreen(walk: true))),
+      (PhosphorIconsRegular.personSimpleRun, 'Correr', () => openRun(context)),
+      (PhosphorIconsRegular.personSimpleWalk, 'Caminhar', () => openRun(context, walk: true)),
       (
         PhosphorIconsRegular.lifebuoy,
         'A vontade apertou',

@@ -4,7 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 /// navegador sem permissão de áudio, aparelho no silencioso ou plugin ausente
 /// (como nos testes) só deixam o app mudo.
 ///
-/// INTEGRAÇÃO: o arquivo da vinheta é `assets/audio/intro.wav`, um som original
+/// INTEGRAÇÃO: o arquivo da vinheta é `assets/audio/intro.mp3`, um som original
 /// gerado por síntese (ronco grave, brilho agudo, impacto e acorde). Para trocar,
 /// basta substituir o arquivo mantendo o nome.
 class Sfx {
@@ -17,7 +17,7 @@ class Sfx {
       final player = _player ??= AudioPlayer();
       await player.setReleaseMode(ReleaseMode.stop);
       await player.setVolume(0.9);
-      await player.play(AssetSource('audio/intro.wav'));
+      await player.play(AssetSource('audio/intro.mp3'));
     } catch (_) {
       // Sem som, sem problema.
     }
