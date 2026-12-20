@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../domain/cpf.dart';

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../theme/phosphor.dart';
 
 /// Ícone em dois tons (traço + preenchimento suave), da família Phosphor.
 /// Usado nos destaques: ações rápidas, banners, menu.
@@ -14,13 +14,18 @@ class DuoIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PhosphorIcon(
-      icon,
-      size: size,
-      color: color,
-      duotoneSecondaryColor: color,
-      duotoneSecondaryOpacity: fillOpacity,
-      semanticLabel: label,
+    final fill = phosphorDuotoneFill[icon.codePoint];
+    final stroke = Icon(icon, size: size, color: color, semanticLabel: label);
+    if (fill == null) return stroke;
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        Opacity(
+          opacity: fillOpacity,
+          child: Icon(fill, size: size, color: color),
+        ),
+        stroke,
+      ],
     );
   }
 }

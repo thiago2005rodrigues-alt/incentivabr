@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/models.dart';
 import '../../domain/money.dart';

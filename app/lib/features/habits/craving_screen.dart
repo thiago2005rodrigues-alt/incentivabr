@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';

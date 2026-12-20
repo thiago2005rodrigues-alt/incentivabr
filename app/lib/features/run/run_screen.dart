@@ -6,7 +6,7 @@ import 'package:geolocator/geolocator.dart' show Position;
 import 'package:latlong2/latlong.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:phosphor_flutter/phosphor_flutter.dart';
+import '../../theme/phosphor.dart';
 
 import '../../data/app_state.dart';
 import '../../data/models.dart';
