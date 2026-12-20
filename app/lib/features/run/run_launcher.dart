@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 // Carregado sob demanda: o mapa (flutter_map), o GPS e a tela de corrida só
 // baixam quando a pessoa abre uma corrida. Deixa a primeira abertura do site leve.
-import 'run_screen.dart' deferred as run;
+import 'run_screen.dart' deferred as run show RunScreen;
 
 /// Abre a tela de corrida/caminhada, baixando o código dela na primeira vez.
 Future<void> openRun(BuildContext context, {String? missionId, bool walk = false}) async {
