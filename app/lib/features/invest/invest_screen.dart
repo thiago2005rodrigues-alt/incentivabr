@@ -272,10 +272,11 @@ class _SimulatorState extends State<_Simulator> {
           const SizedBox(height: Space.l),
           AreaLineChart(values: sampled, secondary: contributed),
           const SizedBox(height: Space.s),
-          Row(
+          Wrap(
+            spacing: Space.l,
+            runSpacing: Space.xs,
             children: [
               _Key(color: C.mata, label: 'Com rendimento'),
-              const SizedBox(width: Space.l),
               _Key(color: C.ink3, label: 'Só o que você guardou'),
             ],
           ),
