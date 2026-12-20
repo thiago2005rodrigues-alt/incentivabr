@@ -98,7 +98,7 @@ void main() {
     expect(find.text('TR'), findsOneWidget);
 
     // Perfil pelo avatar e sair.
-    await tester.tap(find.text('TR'));
+    await tester.tap(find.byTooltip('Perfil'));
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(find.text('Sair da conta'), 300, scrollable: find.byType(Scrollable).last);
     await tester.tap(find.text('Sair da conta'));

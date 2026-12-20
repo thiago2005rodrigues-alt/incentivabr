@@ -306,9 +306,14 @@ class _SignUpSheetState extends State<_SignUpSheet> {
                 ),
               ),
             const SizedBox(width: Space.s),
-            Text(
-              _pass.text.isEmpty ? '8+ caracteres, letras e números' : ['Fraca', 'Boa', 'Forte'][strength],
-              style: ts(12, color: C.ink3, weight: FontWeight.w600),
+            Flexible(
+              flex: 2,
+              child: Text(
+                _pass.text.isEmpty ? '8+ caracteres, letras e números' : ['Fraca', 'Boa', 'Forte'][strength],
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: ts(12, color: C.ink3, weight: FontWeight.w600),
+              ),
             ),
           ],
         ),
