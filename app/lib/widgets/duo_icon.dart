@@ -20,10 +20,8 @@ class DuoIcon extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        Opacity(
-          opacity: fillOpacity,
-          child: Icon(fill, size: size, color: color),
-        ),
+        // Cor com transparência em vez de Opacity: não cria camada extra (mais leve no navegador).
+        Icon(fill, size: size, color: color.withValues(alpha: color.a * fillOpacity)),
         stroke,
       ],
     );

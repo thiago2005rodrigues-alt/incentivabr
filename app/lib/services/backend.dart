@@ -47,6 +47,9 @@ class SyncResult {
 /// [OfflineBackend] e a versão publicada usa [SupabaseBackend].
 abstract class Backend {
   bool get online;
+
+  /// Há uma sessão salva no aparelho (sem ir à rede)?
+  bool get hasSession;
   Account? get current;
 
   Future<Account?> restore();
@@ -69,6 +72,8 @@ class OfflineBackend implements Backend {
 
   @override
   bool get online => false;
+  @override
+  bool get hasSession => false;
   @override
   Account? get current => null;
   @override
@@ -109,6 +114,8 @@ class SupabaseBackend implements Backend {
 
   @override
   bool get online => true;
+  @override
+  bool get hasSession => _db.auth.currentSession != null;
   @override
   Account? get current => _current;
 

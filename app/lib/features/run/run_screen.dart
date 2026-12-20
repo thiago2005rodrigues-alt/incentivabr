@@ -584,7 +584,7 @@ class _RunScreenState extends State<RunScreen> with SingleTickerProviderStateMix
             children: [
               FadeSlideIn(
                 child: Text(
-                  reached ? 'Missão cumprida! 🎉' : 'Cada passo conta.',
+                  reached ? 'Missão cumprida!' : 'Cada passo conta.',
                   style: ts(28, weight: FontWeight.w800, display: true),
                 ),
               ),

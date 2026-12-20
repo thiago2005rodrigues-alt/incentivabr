@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../data/app_state.dart';
+import '../../services/prefs.dart';
 import '../../services/sfx.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/mascot.dart';
@@ -56,6 +57,7 @@ class _IntroScreenState extends State<IntroScreen> with SingleTickerProviderStat
     super.didChangeDependencies();
     if (_started) return;
     _started = true;
+    Prefs.markIntroSeen();
     final reduce = MediaQuery.of(context).disableAnimations;
     final state = AppScope.of(context);
     if (reduce) {

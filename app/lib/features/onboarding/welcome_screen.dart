@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../data/app_state.dart';
+import '../../services/prefs.dart';
 import '../../theme/phosphor.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
@@ -53,6 +54,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
   @override
   void initState() {
     super.initState();
+    if (!AssetsIndex.loaded) AssetsIndex.load().then((_) => mounted ? setState(() {}) : null);
     _timer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!mounted || !_page.hasClients || MediaQuery.of(context).disableAnimations) return;
       if (!TickerMode.of(context)) return;
@@ -528,11 +530,14 @@ class _SlideView extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          slide.image,
-          fit: BoxFit.cover,
-          errorBuilder: (context, _, __) => _Fallback(slide: slide),
-        ),
+        if (AssetsIndex.has(slide.image))
+          Image.asset(
+            slide.image,
+            fit: BoxFit.cover,
+            errorBuilder: (context, _, __) => _Fallback(slide: slide),
+          )
+        else
+          _Fallback(slide: slide),
         // Degradê para o texto branco ficar legível sobre qualquer foto.
         const DecoratedBox(
           decoration: BoxDecoration(

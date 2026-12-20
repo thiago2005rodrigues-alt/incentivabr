@@ -8,7 +8,7 @@ import '../../theme/theme.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common.dart';
 import '../habits/habit_panel.dart';
-import '../run/run_screen.dart';
+import '../run/run_launcher.dart';
 import 'continuity_sheet.dart';
 import 'stage_check_screen.dart';
 
@@ -57,13 +57,11 @@ class MissionDetailScreen extends StatelessWidget {
                       Expanded(
                         flex: 2,
                         child: FilledButton.icon(
-                          onPressed: () => Navigator.of(context).push(
-                            MaterialPageRoute<void>(
-                              builder: (_) => m.trackable
-                                  ? RunScreen(missionId: m.id, walk: m.title.startsWith('Caminhar'))
-                                  : StageCheckScreen(missionId: m.id),
-                            ),
-                          ),
+                          onPressed: () => m.trackable
+                              ? openRun(context, missionId: m.id, walk: m.title.startsWith('Caminhar'))
+                              : Navigator.of(context).push(
+                                  MaterialPageRoute<void>(builder: (_) => StageCheckScreen(missionId: m.id)),
+                                ),
                           icon: Icon(m.trackable ? PhosphorIconsRegular.personSimpleRun : PhosphorIconsRegular.checkCircle),
                           label: Text(m.trackable ? 'Começar ${m.title.startsWith('Caminhar') ? 'caminhada' : 'corrida'}' : 'Registrar etapa'),
                         ),
