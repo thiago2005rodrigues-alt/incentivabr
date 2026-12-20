@@ -5,7 +5,6 @@ import '../../theme/tokens.dart';
 import '../../widgets/brand.dart';
 import '../../widgets/common.dart';
 import '../insights/insights_screen.dart';
-import '../banks/banks_screen.dart';
 import '../banks/bills_screen.dart';
 import '../open_finance/open_finance_screen.dart';
 import '../profile/profile_screen.dart';
